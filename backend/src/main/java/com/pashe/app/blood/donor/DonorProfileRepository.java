@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,7 +30,9 @@ public class DonorProfileRepository {
             rs.getObject("last_donation_date", LocalDate.class),
             rs.getBoolean("available"),
             rs.getObject("created_at", OffsetDateTime.class),
-            rs.getObject("updated_at", OffsetDateTime.class)
+            rs.getObject("updated_at", OffsetDateTime.class),
+            rs.getObject("latitude", Double.class),
+            rs.getObject("longitude", Double.class)
         );
     }
 
@@ -39,6 +42,22 @@ public class DonorProfileRepository {
             (rs, rowNum) -> mapRow(rs),
             userId
         ).stream().findFirst();
+    }
+
+    /** Lock a donor profile while rechecking eligibility for a response. */
+    public Optional<DonorProfile> lockForMatchingResponse(UUID userId) {
+        return db.query("SELECT * FROM blood_donor_profiles WHERE user_id = ? FOR UPDATE",
+                (rs, rowNum) -> mapRow(rs), userId).stream().findFirst();
+    }
+
+    /** Internal candidate lookup; callers must apply compatibility and distance rules. */
+    public List<DonorProfile> findAvailableForMatching(LocalDate lastDonationCutoff) {
+        return db.query("""
+            SELECT * FROM blood_donor_profiles
+            WHERE available = TRUE
+              AND latitude IS NOT NULL AND longitude IS NOT NULL
+              AND (last_donation_date IS NULL OR last_donation_date <= ?)
+            """, (rs, rowNum) -> mapRow(rs), lastDonationCutoff);
     }
 
     public DonorProfile save(
@@ -51,15 +70,19 @@ public class DonorProfileRepository {
                 blood_group,
                 area,
                 last_donation_date,
-                available
+                available,
+                latitude,
+                longitude
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (user_id)
             DO UPDATE SET
                 blood_group = EXCLUDED.blood_group,
                 area = EXCLUDED.area,
                 last_donation_date = EXCLUDED.last_donation_date,
                 available = EXCLUDED.available,
+                latitude = EXCLUDED.latitude,
+                longitude = EXCLUDED.longitude,
                 updated_at = CURRENT_TIMESTAMP
             RETURNING *
             """,
@@ -68,7 +91,9 @@ public class DonorProfileRepository {
             request.bloodGroup(),
             request.area().strip(),
             request.lastDonationDate(),
-            request.available()
+            request.available(),
+            request.latitude(),
+            request.longitude()
         );
     }
 }

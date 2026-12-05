@@ -1,6 +1,7 @@
 package com.pashe.app.blood.donor;
 
 import java.util.UUID;
+import com.pashe.app.blood.matching.LocationCoordinates;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class DonorProfileService {
             UUID userId,
             DonorProfileRequest request) {
 
+        LocationCoordinates.validateOptional(request.latitude(), request.longitude());
         return repository.save(userId, request);
     }
 }

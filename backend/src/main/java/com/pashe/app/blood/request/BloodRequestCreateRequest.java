@@ -29,6 +29,24 @@ public record BloodRequestCreateRequest(
 
     @NotNull
     @Future
-    OffsetDateTime expiresAt
+    OffsetDateTime expiresAt,
 
-) {}
+    Double hospitalLatitude,
+    Double hospitalLongitude,
+
+    @Size(max = 500)
+    String hospitalAddress
+
+) {
+    public BloodRequestCreateRequest(String bloodGroup, Integer requiredUnits,
+            String hospitalName, String urgency, OffsetDateTime expiresAt) {
+        this(bloodGroup, requiredUnits, hospitalName, urgency, expiresAt, null, null, null);
+    }
+
+    public BloodRequestCreateRequest(String bloodGroup, Integer requiredUnits,
+            String hospitalName, String urgency, OffsetDateTime expiresAt,
+            Double hospitalLatitude, Double hospitalLongitude) {
+        this(bloodGroup, requiredUnits, hospitalName, urgency, expiresAt,
+                hospitalLatitude, hospitalLongitude, null);
+    }
+}

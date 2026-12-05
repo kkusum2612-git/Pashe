@@ -11,5 +11,14 @@ public record DonorProfile(
     LocalDate lastDonationDate,
     boolean available,
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt
-) {}
+    OffsetDateTime updatedAt,
+    Double latitude,
+    Double longitude
+) {
+    public DonorProfile(UUID userId, String bloodGroup, String area,
+            LocalDate lastDonationDate, boolean available,
+            OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+        this(userId, bloodGroup, area, lastDonationDate, available,
+                createdAt, updatedAt, null, null);
+    }
+}

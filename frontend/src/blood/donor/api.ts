@@ -11,6 +11,8 @@ export interface DonorProfileRequest {
   area: string;
   lastDonationDate: string | null;
   available: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface DonorProfile extends DonorProfileRequest {

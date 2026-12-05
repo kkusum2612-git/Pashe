@@ -3,8 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { ApiError, canAccess, request, validPhone } from './api';
 import type { Role, User } from './api';
 import './auth.css';
-import DonorProfilePage from '../blood/donor/DonorProfilePage';
-import BloodRequestPage from '../blood/request/BloodRequestPage';
+import BloodCenterPage from '../blood/center/BloodCenterPage';
 import OperatorWorkspace from '../ambulance/profile/OperatorWorkspace';
 import AdminAmbulanceWorkspace from '../ambulance/profile/AdminAmbulanceWorkspace';
 import VerifiedAmbulanceDirectory from '../ambulance/profile/VerifiedAmbulanceDirectory';
@@ -16,9 +15,9 @@ import { useLanguage } from '../shared/i18n/useLanguage';
 import type { LocalizedText } from '../shared/i18n/useLanguage';
 import MedicineCarePage from '../medicine/MedicineCarePage';
 
-type Page = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'profile' | 'admin' | 'ambulance' | 'pharmacy' | 'donor' | 'blood-requests' | 'dashboard' | 'verified-ambulances' | 'medicine';
+type Page = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'profile' | 'admin' | 'ambulance' | 'pharmacy' | 'donor' | 'blood-requests' | 'blood-center' | 'dashboard' | 'verified-ambulances' | 'medicine';
 
-const pages: Page[] = ['login', 'register', 'verify', 'forgot', 'reset', 'profile', 'admin', 'ambulance', 'pharmacy', 'donor', 'blood-requests', 'dashboard', 'verified-ambulances', 'medicine'];
+const pages: Page[] = ['login', 'register', 'verify', 'forgot', 'reset', 'profile', 'admin', 'ambulance', 'pharmacy', 'donor', 'blood-requests', 'blood-center', 'dashboard', 'verified-ambulances', 'medicine'];
 const rolePages: Partial<Record<Page, Role>> = workspaceRoles;
 
 const titles: Record<Page, LocalizedText> = {
@@ -31,8 +30,9 @@ const titles: Record<Page, LocalizedText> = {
   admin: ['Administration', 'প্রশাসন'],
   ambulance: ['Ambulance workspace', 'অ্যাম্বুলেন্স কর্মক্ষেত্র'],
   pharmacy: ['Pharmacy workspace', 'ফার্মেসি কর্মক্ষেত্র'],
-  donor: ['Donor profile', 'রক্তদাতার প্রোফাইল'],
-  'blood-requests': ['Blood requests', '\u09b0\u0995\u09cd\u09a4\u09c7\u09b0 \u0985\u09a8\u09c1\u09b0\u09cb\u09a7'],
+  donor: ['Blood Center', 'ব্লাড সেন্টার'],
+  'blood-requests': ['Blood Center', 'ব্লাড সেন্টার'],
+  'blood-center': ['Blood Center', 'ব্লাড সেন্টার'],
   dashboard: ['Dashboard', 'ড্যাশবোর্ড'],
   'verified-ambulances': ['Verified ambulances', 'যাচাইকৃত অ্যাম্বুলেন্স'],
   medicine: ['Medicine Care', 'ওষুধ সেবা'],
@@ -276,10 +276,11 @@ export default function AuthApp({ route }: { route: string }) {
       {busy ? t('Please wait…', 'অপেক্ষা করুন…') : t(en, bangla)}
     </button>;
 
+  const bloodCenterPage = page === 'blood-center' || page === 'donor' || page === 'blood-requests';
+
   const protectedPage =
     page === 'profile' ||
-    page === 'donor' ||
-    page === 'blood-requests' ||
+    bloodCenterPage ||
     page === 'dashboard' ||
     page === 'verified-ambulances' ||
     page === 'medicine' ||
@@ -316,10 +317,9 @@ export default function AuthApp({ route }: { route: string }) {
     content = <DashboardPage user={user} bn={bn} />;
   } else if (page === 'medicine' && user) {
     content = <MedicineCarePage key={user.id} offline={offline} />;
-} else if (page === 'blood-requests' && user) {
-    content = <BloodRequestPage key={user.id} bn={bn} offline={offline} />;
-  } else if (page === 'donor' && user) {
-    content = <DonorProfilePage key={user.id} bn={bn} offline={offline} />;
+  } else if (bloodCenterPage && user) {
+    content = <BloodCenterPage key={`${user.id}:${page}`} bn={bn} offline={offline}
+      initialSection={page === 'donor' ? 'profile' : 'requests'} />;
   } else {
     content = <form key={page + (user?.id || '')} onSubmit={submit}>
       <fieldset disabled={busy || offline}>
@@ -455,7 +455,7 @@ export default function AuthApp({ route }: { route: string }) {
         offline={offline}
       >
         <section
-          className={`auth-card app-content-card${page === 'dashboard' || page === 'blood-requests' || page === 'verified-ambulances' || page === 'medicine' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
+          className={`auth-card app-content-card${page === 'dashboard' || bloodCenterPage || page === 'verified-ambulances' || page === 'medicine' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
         >
           <h1 id="page-title">{t(...titles[page])}</h1>
           {feedback}
@@ -510,7 +510,7 @@ export default function AuthApp({ route }: { route: string }) {
 
           {user?.emailVerified && <>
             <a href="#/auth/dashboard">{t('Dashboard', 'ড্যাশবোর্ড')}</a>
-            <a href="#/auth/donor">{t('Blood Network', 'রক্তদান নেটওয়ার্ক')}</a>
+            <a href="#/auth/blood-center">{t('Blood Center', 'ব্লাড সেন্টার')}</a>
             <a href="#/auth/verified-ambulances">{t('Verified Ambulances', 'যাচাইকৃত অ্যাম্বুলেন্স')}</a>
           </>}
 
