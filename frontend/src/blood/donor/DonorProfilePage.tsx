@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { getDonorProfile, saveDonorProfile } from './api';
 import type { BloodGroup } from './api';
+import LocationPicker from '../../shared/location/LocationPicker';
+import { coordinatesFrom } from '../../shared/location/types';
+import type { Coordinates } from '../../shared/location/types';
+import DonorAlertInbox from '../matching/DonorAlertInbox';
 import './donor.css';
 
 const bloodGroups: BloodGroup[] = [
@@ -12,9 +16,11 @@ const bloodGroups: BloodGroup[] = [
 export default function DonorProfilePage({
   bn = false,
   offline = false,
+  showAlerts = true,
 }: {
   bn?: boolean;
   offline?: boolean;
+  showAlerts?: boolean;
 }) {
   const t = (en: string, bangla: string) => bn ? bangla : en;
 
@@ -22,6 +28,7 @@ export default function DonorProfilePage({
     useState<BloodGroup | ''>('');
 
   const [area, setArea] = useState('');
+  const [location, setLocation] = useState<Coordinates | null>(null);
   const [lastDonationDate, setLastDonationDate] = useState('');
   const [available, setAvailable] = useState(false);
 
@@ -41,6 +48,7 @@ export default function DonorProfilePage({
 
         setBloodGroup(profile.bloodGroup);
         setArea(profile.area);
+        setLocation(coordinatesFrom(profile.latitude, profile.longitude));
         setLastDonationDate(profile.lastDonationDate ?? '');
         setAvailable(profile.available);
       })
@@ -59,7 +67,7 @@ export default function DonorProfilePage({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!bloodGroup || !area.trim() || busy || offline) return;
+    if (!bloodGroup || !area.trim() || busy || offline || (available && !location)) return;
 
     setBusy(true);
     setSaveFailed(false);
@@ -71,10 +79,13 @@ export default function DonorProfilePage({
         area: area.trim(),
         lastDonationDate: lastDonationDate || null,
         available,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
       });
 
       setBloodGroup(profile.bloodGroup);
       setArea(profile.area);
+      setLocation(coordinatesFrom(profile.latitude, profile.longitude));
       setLastDonationDate(profile.lastDonationDate ?? '');
       setAvailable(profile.available);
       setSaved(true);
@@ -124,6 +135,7 @@ export default function DonorProfilePage({
 
   return (
     <form className="donor-form" onSubmit={submit}>
+      {showAlerts && <DonorAlertInbox bn={bn} offline={offline} />}
       <p className="auth-hint">
         {t(
           'Join the Blood Network by providing your donor information.',
@@ -173,18 +185,6 @@ export default function DonorProfilePage({
         </label>
 
         <label className="auth-field">
-          {t('Area', 'এলাকা')}
-
-          <input
-            value={area}
-            onChange={event => setArea(event.target.value)}
-            maxLength={120}
-            placeholder={t('Mirpur, Dhaka', 'মিরপুর, ঢাকা')}
-            required
-          />
-        </label>
-
-        <label className="auth-field">
           {t('Last donation date', 'শেষ রক্তদানের তারিখ')}
 
           <input
@@ -204,6 +204,24 @@ export default function DonorProfilePage({
           )}
         </p>
 
+        <div className="location-field-wide">
+          <LocationPicker
+            bn={bn}
+            disabled={busy || offline}
+            value={location}
+            selectedLabel={area}
+            title={t('Donation location', 'রক্তদানের অবস্থান')}
+            description={t('Choose the area where you are available to donate.', 'যে এলাকায় রক্তদান করতে পারবেন তা নির্বাচন করুন।')}
+            onChange={(next, label) => {
+              setLocation(next);
+              setArea(next ? (label?.trim() || `${next.latitude.toFixed(5)}, ${next.longitude.toFixed(5)}`).slice(0, 120) : '');
+            }}
+          />
+          {!location && area && (
+            <p className="auth-hint">{t('Previously saved area:', 'আগে সংরক্ষিত এলাকা:')} {area}. {t('Select its location to receive nearby requests.', 'কাছের অনুরোধ পেতে অবস্থান নির্বাচন করুন।')}</p>
+          )}
+        </div>
+
         <label className="donor-availability">
           <input
             type="checkbox"
@@ -222,7 +240,7 @@ export default function DonorProfilePage({
         <button
           type="submit"
           className="auth-primary"
-          disabled={busy || offline || !bloodGroup || !area.trim()}
+          disabled={busy || offline || !bloodGroup || !area.trim() || (available && !location)}
         >
           {busy
             ? t('Saving...', 'সংরক্ষণ হচ্ছে...')

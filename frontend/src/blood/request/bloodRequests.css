@@ -24,7 +24,7 @@
 
 .blood-requests-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
@@ -90,6 +90,36 @@
 .blood-requests .auth-field select:focus {
   border-color: #3867f5;
   box-shadow: 0 0 0 3px rgba(56, 103, 245, 0.12);
+}
+
+.blood-requests .blood-request-address {
+  margin-top: 1rem;
+}
+
+.blood-requests .blood-request-address textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #d9e1ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  font: inherit;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.blood-requests .blood-request-address textarea:focus-visible {
+  outline: 2px solid #3867f5;
+  outline-offset: 2px;
+}
+
+.blood-request-address-summary {
+  color: #475569;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  margin: 0 0 0.75rem;
 }
 
 .blood-requests-actions {
@@ -324,4 +354,64 @@
   .blood-requests-panel {
     padding: 1rem;
   }
+}
+/* Request creation and history are independent full-width views. */
+.blood-requests-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.blood-requests .blood-requests-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.blood-requests .blood-requests-new:hover:not(:disabled) { background: #1d4ed8; }
+.blood-requests .blood-requests-new:disabled { opacity: .55; cursor: not-allowed; }
+.blood-requests-new > span { font-size: 1.25em; line-height: 1; }
+.blood-requests-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: .8rem;
+}
+.blood-requests-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: .55rem .8rem;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.blood-requests-filters button[aria-pressed="true"] { color: #1d4ed8; background: #eff6ff; border-color: #dbeafe; }
+.blood-requests-filters button:hover { background: #f1f5f9; }
+.blood-requests-filters button[aria-pressed="true"]:hover { background: #e4efff; }
+.blood-requests-filters button > span { background: #e2e8f0; border-radius: 1rem; min-width: 1.5rem; padding: .1rem .35rem; font-size: .8rem; text-align: center; }
+.blood-requests-filters button[aria-pressed="true"] > span { background: #dbeafe; }
+.blood-requests-filters button:focus-visible, .blood-requests-new:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.blood-requests-create-panel { width: 100%; max-width: 54rem; box-sizing: border-box; }
+.blood-requests .auth-field { margin: 0; min-width: 0; }
+.blood-requests .auth-field > input, .blood-requests .auth-field > select { min-width: 0; }
+@media (max-width: 700px) {
+  .blood-requests-toolbar > button { flex: 1 1 auto; }
+  .blood-requests-filters > button { flex: 1 1 auto; justify-content: center; }
 }

@@ -1,0 +1,56 @@
+.blood-alert-inbox { display: grid; gap: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid #dbe5f0; border-radius: 14px; background: #f8fafc; }
+.blood-alert-header, .blood-alert-card-top { display: flex; align-items: flex-start; gap: 12px; }
+.blood-alert-header > div, .blood-alert-info { flex: 1; min-width: 0; }
+.blood-alert-header h3, .blood-alert-info h4 { margin: 0; color: #0f172a; font-size: 1rem; overflow-wrap: anywhere; }
+.blood-alert-header p, .blood-alert-info p { margin: 4px 0 0; font-size: .85rem; color: #475569; }
+.blood-alert-count { background: #e0eaff; color: #1e40af; border-radius: 20px; padding: 5px 10px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.blood-alert-list { display: grid; gap: 10px; }
+.blood-alert-list:empty { display: none; }
+.blood-alert-card { display: grid; gap: 10px; background: white; border: 1px solid #e2e8f0; padding: 14px; border-radius: 12px; }
+.blood-alert-group { display: grid; place-items: center; min-width: 42px; min-height: 42px; padding: 4px; border-radius: 10px; background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+.blood-alert-urgency { font-size: .75rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+.blood-alert-urgency.urgency-urgent { color: #92400e; background: #fef3c7; }
+.blood-alert-urgency.urgency-critical { color: #991b1b; background: #fee2e2; }
+.blood-alert-card p { margin: 0; font-size: .85rem; color: #475569; overflow-wrap: anywhere; }
+.blood-alert-address { white-space: pre-wrap; }
+.blood-alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.blood-alert-actions button { flex: 1; min-width: 100px; border: 1px solid #dbe5f0; border-radius: 9px; min-height: 42px; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.blood-alert-actions .blood-alert-accept { background: #2563eb; border-color: #2563eb; color: white; }
+.blood-alert-decline { background: white; color: #334155; }
+.blood-alert-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.blood-alert-link { color: #1d4ed8; background: transparent; border: none; font: inherit; text-decoration: underline; cursor: pointer; }
+.blood-alert-response { font-weight: 600; }
+@media (max-width: 440px) { .blood-alert-card-top { flex-wrap: wrap; } }
+
+.blood-alert-location { display: grid; gap: 8px; min-width: 0; }
+.blood-alert-map-toggle, .blood-alert-directions { box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 12px; border: 1px solid #dbe5f0; border-radius: 9px; font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; text-align: start; }
+.blood-alert-map-toggle { width: 100%; background: #fff; color: #1d4ed8; }
+.blood-alert-map-toggle:hover:not(:disabled) { background: #eff6ff; }
+.blood-alert-map-toggle:disabled { opacity: .55; cursor: not-allowed; }
+.blood-alert-map-toggle svg, .blood-alert-directions svg { flex-shrink: 0; }
+.blood-alert-map-chevron { margin-inline-start: auto; }
+.blood-alert-map-frame { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 10px; }
+.blood-alert-map-frame[hidden] { display: none; }
+.blood-alert-map-frame .location-map { height: clamp(200px, 28vw, 280px); }
+.blood-alert-map-frame > p { padding: 9px 12px; background: #fff7ed; }
+.blood-alert-card .blood-alert-location a.blood-alert-directions,
+.blood-alert-card .blood-alert-location a.blood-alert-directions:link,
+.blood-alert-card .blood-alert-location a.blood-alert-directions:visited {
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  font-weight: 600;
+}
+
+.blood-alert-card .blood-alert-location a.blood-alert-directions:hover,
+.blood-alert-card .blood-alert-location a.blood-alert-directions:focus-visible,
+.blood-alert-card .blood-alert-location a.blood-alert-directions:active {
+  background: #1d4ed8;
+  color: #ffffff;
+  text-decoration: none;
+}
+.blood-alert-map-toggle:focus-visible, .blood-alert-directions:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.blood-alert-location-note { color: #64748b; }

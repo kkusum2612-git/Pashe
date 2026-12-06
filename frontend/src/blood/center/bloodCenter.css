@@ -1,0 +1,20 @@
+.blood-center { display: grid; gap: 1.25rem; width: 100%; min-width: 0; }
+.blood-center-intro { margin: 0; color: #64748b; line-height: 1.6; }
+.blood-center-nav { display: flex; flex-wrap: wrap; gap: .4rem; padding: .4rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.blood-center .blood-center-nav button { display: flex; align-items: center; justify-content: center; gap: .55rem; flex: 1 1 9rem; min-height: 44px; padding: .65rem .85rem; border: 1px solid transparent; border-radius: 9px; font: inherit; font-weight: 600; color: #475569; background: transparent; cursor: pointer; }
+.blood-center .blood-center-nav button:hover { background: #eaf0f8; }
+.blood-center .blood-center-nav button[aria-pressed="true"] { color: #1d4ed8; border-color: #cbdcfb; background: #fff; box-shadow: 0 1px 3px #0f172a0a; }
+.blood-center-nav button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.blood-center-nav svg { flex-shrink: 0; }
+.blood-center-alert-count { min-width: 1.5rem; padding: .1rem .35rem; border-radius: 1rem; background: #dbeafe; color: #1d4ed8; font-size: .8rem; text-align: center; }
+.blood-center-panel { min-width: 0; }
+.blood-center-panel[hidden] { display: none !important; }
+.blood-center-profile { max-width: 54rem; width: 100%; }
+.blood-center-profile h2 { margin: 0 0 .85rem; }
+.blood-center-alerts .blood-alert-inbox { margin-bottom: 0; background: #fff; }
+.blood-center-alerts .blood-alert-header h3 { font-size: 1.25rem; }
+.blood-center-alerts .blood-alert-card { background: #f8fafc; }
+@media (max-width: 520px) {
+  .blood-center .blood-center-nav button { flex: 1 1 7rem; font-size: .875rem; padding: .6rem .45rem; }
+  .blood-center-nav svg { width: 17px; height: 17px; }
+}

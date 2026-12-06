@@ -20,10 +20,14 @@ import {
 import DonorProfilePage from './DonorProfilePage';
 import type { DonorProfile } from './api';
 
+vi.mock('../matching/DonorAlertInbox', () => ({ default: () => null }));
+
 const existingProfile: DonorProfile = {
   userId: 'test-user',
   bloodGroup: 'B+',
   area: 'Mirpur, Dhaka',
+  latitude: 23.8,
+  longitude: 90.36,
   lastDonationDate: '2020-01-15',
   available: true,
   createdAt: '2026-01-01T00:00:00Z',
@@ -70,9 +74,8 @@ describe('donor profile', () => {
 
     expect(group.value).toBe('B+');
 
-    expect(
-      (screen.getByLabelText('Area') as HTMLInputElement).value
-    ).toBe('Mirpur, Dhaka');
+    expect(screen.queryByLabelText('Area')).toBeNull();
+    expect(screen.getByText('Mirpur, Dhaka')).toBeTruthy();
 
     expect(
       (screen.getByLabelText('Last donation date') as HTMLInputElement).value
@@ -112,10 +115,10 @@ describe('donor profile', () => {
       'O+'
     );
 
-    await user.type(
-      screen.getByLabelText('Area'),
-      'Uttara, Dhaka'
-    );
+    await user.click(screen.getByRole('button', { name: 'Enter coordinates' }));
+    await user.type(screen.getByLabelText('Latitude'), '23.87');
+    await user.type(screen.getByLabelText('Longitude'), '90.4');
+    await user.click(screen.getByRole('button', { name: 'Use coordinates' }));
 
     await user.click(screen.getByRole('checkbox'));
 
@@ -141,9 +144,35 @@ describe('donor profile', () => {
       JSON.parse(String(saveCall?.[1]?.body))
     ).toEqual({
       bloodGroup: 'O+',
-      area: 'Uttara, Dhaka',
+      area: '23.87000, 90.40000',
       lastDonationDate: null,
       available: true,
+      latitude: 23.87,
+      longitude: 90.4,
+    });
+  });
+
+  it('replaces the saved area when a different search result is selected', async () => {
+    const user = userEvent.setup();
+    const fetchMock = installApi((url, init) => {
+      if (url.endsWith('/auth/csrf')) return jsonResponse({ token: 'csrf-token' });
+      if (url.includes('/ambulance/fare/locations?')) {
+        return jsonResponse([{ label: 'Kafrul, Dhaka', latitude: 23.79, longitude: 90.38 }]);
+      }
+      if (init?.method === 'PUT') {
+        return jsonResponse({ ...existingProfile, ...JSON.parse(String(init.body)) });
+      }
+      return jsonResponse(existingProfile);
+    });
+    render(<DonorProfilePage />);
+    await user.type(await screen.findByLabelText('Search location by name'), 'Kafrul');
+    await user.click(screen.getByRole('button', { name: /^Search$/ }));
+    await user.click(await screen.findByRole('button', { name: 'Kafrul, Dhaka' }));
+    await user.click(screen.getByRole('button', { name: /Save donor profile/i }));
+    expect(await screen.findByText('Donor profile saved successfully.')).toBeTruthy();
+    const saveCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+    expect(JSON.parse(String(saveCall?.[1]?.body))).toMatchObject({
+      area: 'Kafrul, Dhaka', latitude: 23.79, longitude: 90.38,
     });
   });
 
@@ -197,6 +226,8 @@ describe('donor profile', () => {
       area: 'Mirpur, Dhaka',
       lastDonationDate: '2021-02-15',
       available: false,
+      latitude: 23.8,
+      longitude: 90.36,
     });
   });
 

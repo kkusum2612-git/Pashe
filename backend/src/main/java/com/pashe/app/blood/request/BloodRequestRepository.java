@@ -34,7 +34,10 @@ public class BloodRequestRepository {
             rs.getInt("confirmed_units"),
             rs.getString("status"),
             rs.getObject("created_at", OffsetDateTime.class),
-            rs.getObject("updated_at", OffsetDateTime.class)
+            rs.getObject("updated_at", OffsetDateTime.class),
+            rs.getObject("hospital_latitude", Double.class),
+            rs.getObject("hospital_longitude", Double.class),
+            rs.getString("hospital_address")
         );
     }
 
@@ -43,6 +46,8 @@ public class BloodRequestRepository {
             BloodRequestCreateRequest request) {
 
         UUID requestId = UUID.randomUUID();
+        String address = request.hospitalAddress();
+        address = address == null || address.isBlank() ? null : address.strip();
 
         return db.queryForObject("""
             INSERT INTO blood_requests (
@@ -52,9 +57,12 @@ public class BloodRequestRepository {
                 required_units,
                 hospital_name,
                 urgency,
-                expires_at
+                expires_at,
+                hospital_latitude,
+                hospital_longitude,
+                hospital_address
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING *
             """,
             (rs, rowNum) -> mapRow(rs),
@@ -64,7 +72,10 @@ public class BloodRequestRepository {
             request.requiredUnits(),
             request.hospitalName().strip(),
             request.urgency(),
-            request.expiresAt()
+            request.expiresAt(),
+            request.hospitalLatitude(),
+            request.hospitalLongitude(),
+            address
         );
     }
 
@@ -96,6 +107,57 @@ public class BloodRequestRepository {
             (rs, rowNum) -> mapRow(rs),
             userId
         );
+    }
+
+    /** Internal matching work, not part of the requester-facing response DTO. */
+    public record MatchingWork(BloodRequest request, int stage) {}
+
+    public List<UUID> findDueMatchingRequests(OffsetDateTime now, int limit) {
+        return db.query("""
+            SELECT id FROM blood_requests
+            WHERE status = 'ACTIVE' AND expires_at > ?
+              AND hospital_latitude IS NOT NULL AND hospital_longitude IS NOT NULL
+              AND required_units > GREATEST(accepted_donors_count, confirmed_units)
+              AND matching_next_search_at <= ?
+            ORDER BY matching_next_search_at, id
+            LIMIT ?
+            """, (rs, rowNum) -> rs.getObject("id", UUID.class), now, now, limit);
+    }
+
+    /** Must be called within a transaction; rechecks the due condition after acquiring the lock. */
+    public Optional<MatchingWork> lockDueMatchingRequest(UUID requestId, OffsetDateTime now) {
+        return db.query("""
+            SELECT * FROM blood_requests
+            WHERE id = ? AND status = 'ACTIVE' AND expires_at > ?
+              AND hospital_latitude IS NOT NULL AND hospital_longitude IS NOT NULL
+              AND required_units > GREATEST(accepted_donors_count, confirmed_units)
+              AND matching_next_search_at <= ?
+            FOR UPDATE SKIP LOCKED
+            """, (rs, rowNum) -> new MatchingWork(mapRow(rs), rs.getInt("matching_stage")),
+            requestId, now, now).stream().findFirst();
+    }
+
+    /** Serializes donor responses with search expansion and request status changes. */
+    public Optional<BloodRequest> lockForMatchingResponse(UUID requestId) {
+        return db.query("SELECT * FROM blood_requests WHERE id = ? FOR UPDATE",
+                (rs, rowNum) -> mapRow(rs), requestId).stream().findFirst();
+    }
+
+    /** Called in the same transaction as the alert response; never confirms a donation. */
+    public boolean incrementAcceptedDonors(UUID requestId) {
+        return db.update("""
+            UPDATE blood_requests
+            SET accepted_donors_count = accepted_donors_count + 1, updated_at = clock_timestamp()
+            WHERE id = ? AND status = 'ACTIVE' AND expires_at > clock_timestamp()
+              AND required_units > GREATEST(accepted_donors_count, confirmed_units)
+            """, requestId) == 1;
+    }
+
+    public void scheduleNextMatchingSearch(UUID requestId, int stage, OffsetDateTime nextSearchAt) {
+        db.update("""
+            UPDATE blood_requests SET matching_stage = ?, matching_next_search_at = ?
+            WHERE id = ?
+            """, stage, nextSearchAt, requestId);
     }
 
     public int fulfillCompletedRequests() {

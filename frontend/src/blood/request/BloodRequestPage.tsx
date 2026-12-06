@@ -7,6 +7,8 @@ import type {
   BloodRequestStatus,
   BloodRequestUrgency
 } from './types';
+import LocationPicker from '../../shared/location/LocationPicker';
+import type { Coordinates } from '../../shared/location/types';
 import './bloodRequests.css';
 
 const bloodGroups: BloodGroup[] = [
@@ -33,6 +35,9 @@ export default function BloodRequestPage({
   const [bloodGroup, setBloodGroup] = useState<BloodGroup>('O+');
   const [requiredUnits, setRequiredUnits] = useState('1');
   const [hospitalName, setHospitalName] = useState('');
+  const [hospitalAddress, setHospitalAddress] = useState('');
+  const [hospitalLocation, setHospitalLocation] = useState<Coordinates | null>(null);
+  const [hospitalLocationLabel, setHospitalLocationLabel] = useState('');
   const [urgency, setUrgency] =
     useState<BloodRequestUrgency>('URGENT');
   const [expiresAt, setExpiresAt] = useState('');
@@ -44,6 +49,11 @@ export default function BloodRequestPage({
   const [saveFailed, setSaveFailed] = useState(false);
   const [saved, setSaved] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [view, setView] = useState<'list' | 'create'>('list');
+  const [filter, setFilter] = useState<'active' | 'past'>('active');
+  const activeRequests = requests.filter(item => item.status === 'ACTIVE');
+  const pastRequests = requests.filter(item => item.status !== 'ACTIVE');
+  const visibleRequests = filter === 'active' ? activeRequests : pastRequests;
 
   const minimumDeadline = useMemo(
     () => toDateTimeLocal(new Date()),
@@ -87,7 +97,7 @@ export default function BloodRequestPage({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (busy || offline || !hospitalName.trim() || !requiredUnits.trim() || !Number.isInteger(Number(requiredUnits)) || Number(requiredUnits) < 1) return;
+    if (busy || offline || !hospitalLocation || !hospitalName.trim() || !requiredUnits.trim() || !Number.isInteger(Number(requiredUnits)) || Number(requiredUnits) < 1) return;
 
     const deadline = new Date(expiresAt);
 
@@ -109,6 +119,9 @@ export default function BloodRequestPage({
         bloodGroup,
         requiredUnits: Number(requiredUnits),
         hospitalName: hospitalName.trim(),
+        hospitalAddress: hospitalAddress.trim() || null,
+        hospitalLatitude: hospitalLocation.latitude,
+        hospitalLongitude: hospitalLocation.longitude,
         urgency,
         expiresAt: deadline.toISOString()
       });
@@ -117,9 +130,14 @@ export default function BloodRequestPage({
       setBloodGroup('O+');
       setRequiredUnits('1');
       setHospitalName('');
+      setHospitalAddress('');
+      setHospitalLocation(null);
+      setHospitalLocationLabel('');
       setUrgency('URGENT');
       setExpiresAt('');
       setSaved(true);
+      setFilter('active');
+      setView('list');
     } catch {
       setSaveFailed(true);
     } finally {
@@ -166,24 +184,28 @@ export default function BloodRequestPage({
     <div className="blood-requests">
       <section className="blood-requests-hero">
         <div>
-          <h2>{t('Blood Requests', 'রক্তের অনুরোধ')}</h2>
-          <p>
-            {t(
-              'Create requests, monitor request status, and track donor progress from one place.',
-              'এক জায়গা থেকে রক্তের অনুরোধ তৈরি করুন, স্ট্যাটাস দেখুন এবং দাতার অগ্রগতি পর্যবেক্ষণ করুন।'
-            )}
-          </p>
+          <h2>{view === 'list' ? t('My blood requests', 'আমার রক্তের অনুরোধ') : t('Create a blood request', 'নতুন রক্তের অনুরোধ')}</h2>
+          <p>{view === 'list'
+            ? t('Track active requests and review your request history.', 'সক্রিয় অনুরোধের অগ্রগতি ও আগের অনুরোধ দেখুন।')
+            : t('Fill in the details so nearby donors can respond.', 'কাছের রক্তদাতাদের সাড়া দেওয়ার জন্য তথ্য পূরণ করুন।')}</p>
         </div>
-
-        <button
-          type="button"
-          className="blood-requests-refresh"
-          disabled={offline}
-          onClick={() => setRefreshKey(value => value + 1)}
-        >
-          {t('Refresh', 'রিফ্রেশ')}
-        </button>
+        <div className="blood-requests-toolbar">
+          {view === 'list' ? <>
+            <button type="button" className="blood-requests-refresh" disabled={offline} onClick={() => setRefreshKey(value => value + 1)}>
+              {t('Refresh', 'রিফ্রেশ')}
+            </button>
+            <button type="button" className="blood-requests-new" disabled={offline} onClick={() => { setSaved(false); setSaveFailed(false); setView('create'); }}>
+              <span aria-hidden="true">+</span> {t('New request', 'নতুন অনুরোধ')}
+            </button>
+          </> : <button type="button" className="blood-requests-refresh" disabled={busy} onClick={() => setView('list')}>
+            {t('Back to requests', 'অনুরোধের তালিকায় ফিরুন')}
+          </button>}
+        </div>
       </section>
+
+      {saved && view === 'list' && <p className="auth-success" role="status">
+        {t('Blood request created successfully.', 'রক্তের অনুরোধ সফলভাবে তৈরি হয়েছে।')}
+      </p>}
 
       {offline && (
         <p className="auth-alert" role="status">
@@ -195,26 +217,7 @@ export default function BloodRequestPage({
       )}
 
       <div className="blood-requests-layout">
-        <section className="blood-requests-panel">
-          <div className="blood-requests-section-head">
-            <h3>{t('Create a blood request', 'নতুন রক্তের অনুরোধ')}</h3>
-            <p className="auth-hint">
-              {t(
-                'Fill in the request details carefully so donors can respond appropriately.',
-                'সঠিকভাবে তথ্য পূরণ করুন যাতে দাতারা যথাযথভাবে সাড়া দিতে পারেন।'
-              )}
-            </p>
-          </div>
-
-          {saved && (
-            <p className="auth-success" role="status">
-              {t(
-                'Blood request created successfully.',
-                'রক্তের অনুরোধ সফলভাবে তৈরি হয়েছে।'
-              )}
-            </p>
-          )}
-
+        {view === 'create' ? <section className="blood-requests-panel blood-requests-create-panel" aria-label={t('Request details', 'অনুরোধের বিবরণ')}>
           {saveFailed && (
             <p className="auth-alert" role="alert">
               {t(
@@ -307,6 +310,38 @@ export default function BloodRequestPage({
                 </label>
               </div>
 
+              <div className="location-field-wide">
+                <LocationPicker
+                  bn={bn}
+                  disabled={busy || offline}
+                  value={hospitalLocation}
+                  selectedLabel={hospitalLocationLabel}
+                  title={t('Hospital location', 'হাসপাতালের অবস্থান')}
+                  description={t('Use your current location only if you are at the hospital.', 'হাসপাতালে থাকলেই বর্তমান অবস্থান ব্যবহার করুন।')}
+                  onChange={(next, label) => {
+                    setHospitalLocation(next);
+                    setHospitalLocationLabel(label || '');
+                    if (label) setHospitalName(previous => !previous.trim() || previous === hospitalLocationLabel.slice(0, 200) ? label.slice(0, 200) : previous);
+                  }}
+                />
+              </div>
+              <label className="auth-field blood-request-address">
+                <span>{t('Detailed hospital address (optional)', 'হাসপাতালের বিস্তারিত ঠিকানা (ঐচ্ছিক)')}</span>
+                <textarea
+                  value={hospitalAddress}
+                  onChange={event => setHospitalAddress(event.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder={t(
+                    'Area, road, building, floor, ward or room number',
+                    'এলাকা, সড়ক, ভবন, তলা, ওয়ার্ড বা কক্ষ নম্বর'
+                  )}
+                />
+                <small className="auth-hint">{t(
+                  'Add directions to help donors find the right place. Do not include private patient information.',
+                  'দাতাদের সঠিক স্থানে পৌঁছাতে নির্দেশনা দিন। রোগীর ব্যক্তিগত তথ্য লিখবেন না।'
+                )}</small>
+              </label>
               <div className="blood-requests-actions">
                 <button
                   className="auth-primary"
@@ -315,6 +350,7 @@ export default function BloodRequestPage({
                     busy ||
                     offline ||
                     !hospitalName.trim() ||
+                    !hospitalLocation ||
                     !expiresAt ||
                     !requiredUnits.trim() || !Number.isInteger(Number(requiredUnits)) || Number(requiredUnits) < 1
                   }
@@ -326,17 +362,14 @@ export default function BloodRequestPage({
               </div>
             </fieldset>
           </form>
-        </section>
-
-        <section className="blood-requests-panel">
-          <div className="blood-requests-section-head">
-            <h3>{t('My blood requests', 'আমার রক্তের অনুরোধ')}</h3>
-            <p className="auth-hint">
-              {t(
-                'Track request progress, accepted donors, and confirmed units.',
-                'অনুরোধের অগ্রগতি, সম্মত দাতা এবং নিশ্চিত ইউনিট পর্যবেক্ষণ করুন।'
-              )}
-            </p>
+        </section> : <section className="blood-requests-panel" aria-label={t('Request list', 'অনুরোধের তালিকা')}>
+          <div className="blood-requests-filters" role="group" aria-label={t('Filter requests', 'অনুরোধ বাছাই করুন')}>
+            <button type="button" aria-pressed={filter === 'active'} onClick={() => setFilter('active')}>
+              {t('Active requests', 'সক্রিয় অনুরোধ')} <span>{activeRequests.length}</span>
+            </button>
+            <button type="button" aria-pressed={filter === 'past'} onClick={() => setFilter('past')}>
+              {t('Past requests', 'আগের অনুরোধ')} <span>{pastRequests.length}</span>
+            </button>
           </div>
 
           {loading && !offline && (
@@ -354,20 +387,19 @@ export default function BloodRequestPage({
             </p>
           )}
 
-          {!loading && requests.length === 0 && !loadFailed && (
+          {!loading && visibleRequests.length === 0 && !loadFailed && !offline && (
             <div className="blood-requests-empty">
-              <h4>{t('No requests yet', 'এখনো কোনো অনুরোধ নেই')}</h4>
-              <p>
-                {t(
-                  'Create your first blood request to start tracking it here.',
-                  'প্রথম রক্তের অনুরোধ তৈরি করুন, তারপর এখানেই তার অগ্রগতি দেখতে পারবেন।'
-                )}
-              </p>
+              <h4>{requests.length === 0 && filter === 'active'
+                ? t('No requests yet', 'এখনো কোনো অনুরোধ নেই')
+                : filter === 'active' ? t('No active requests', 'কোনো সক্রিয় অনুরোধ নেই') : t('No past requests', 'আগের কোনো অনুরোধ নেই')}</h4>
+              <p>{filter === 'active'
+                ? t('Create a blood request to begin tracking donor responses.', 'দাতাদের সাড়া দেখতে নতুন রক্তের অনুরোধ তৈরি করুন।')
+                : t('Fulfilled and expired requests will appear here.', 'সম্পন্ন ও মেয়াদোত্তীর্ণ অনুরোধ এখানে দেখা যাবে।')}</p>
             </div>
           )}
 
           <div className="blood-requests-list">
-            {requests.map(item => (
+            {visibleRequests.map(item => (
               <article className="blood-request-card" key={item.id}>
                 <div className="blood-request-card-top">
                   <div className="blood-request-blood-group">
@@ -385,6 +417,12 @@ export default function BloodRequestPage({
                 </div>
 
                 <h4>{item.hospitalName}</h4>
+                {item.hospitalAddress && (
+                  <p className="blood-request-address-summary">
+                    <strong>{t('Detailed address', 'বিস্তারিত ঠিকানা')}:</strong>{' '}
+                    {item.hospitalAddress}
+                  </p>
+                )}
 
                 <div className="blood-request-meta">
                   <p>
@@ -435,7 +473,7 @@ export default function BloodRequestPage({
               </article>
             ))}
           </div>
-        </section>
+        </section>}
       </div>
     </div>
   );

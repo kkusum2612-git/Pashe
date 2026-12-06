@@ -17,6 +17,14 @@ public record DonorProfileRequest(
     LocalDate lastDonationDate,
 
     @NotNull
-    Boolean available
+    Boolean available,
 
-) {}
+    Double latitude,
+    Double longitude
+
+) {
+    public DonorProfileRequest(String bloodGroup, String area,
+            LocalDate lastDonationDate, Boolean available) {
+        this(bloodGroup, area, lastDonationDate, available, null, null);
+    }
+}

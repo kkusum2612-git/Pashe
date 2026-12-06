@@ -33,8 +33,15 @@ export default function AppLayout({
 
   const t = (en: string, bangla: string) => bn ? bangla : en;
 
-  const items = getNavigation(user);
-  const activeItem = items.find(item => item.page === activePage);
+  // Keep the existing donor navigation key/icon for compatibility with shared navigation.
+  // Both legacy blood routes and the new workspace use the same sidebar item.
+  const selectedPage = activePage === 'blood-center' || activePage === 'blood-requests' ? 'donor' : activePage;
+  const items = getNavigation(user)
+    .filter((item): boolean => item.page !== 'blood-requests')
+    .map(item => item.page === 'donor'
+      ? { ...item, en: 'Blood Center', bn: 'ব্লাড সেন্টার', href: '#/auth/blood-center' }
+      : item);
+  const activeItem = items.find(item => item.page === selectedPage);
   const initial = user.fullName.trim().slice(0, 1).toUpperCase();
 
   function openMenu() {
@@ -141,10 +148,10 @@ export default function AppLayout({
                 key={item.page}
                 href={item.href ?? `#/auth/${item.page}`}
                 className={`app-nav-link${
-                  activePage === item.page ? ' app-nav-active' : ''
+                  selectedPage === item.page ? ' app-nav-active' : ''
                 }`}
                 aria-current={
-                  activePage === item.page ? 'page' : undefined
+                  selectedPage === item.page ? 'page' : undefined
                 }
                 onClick={closeMenu}
               >

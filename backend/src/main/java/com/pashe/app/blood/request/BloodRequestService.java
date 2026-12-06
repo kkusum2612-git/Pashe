@@ -3,6 +3,7 @@ package com.pashe.app.blood.request;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import com.pashe.app.blood.matching.LocationCoordinates;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class BloodRequestService {
             );
         }
 
+        LocationCoordinates.validateOptional(request.hospitalLatitude(), request.hospitalLongitude());
         return repository.create(userId, request);
     }
 

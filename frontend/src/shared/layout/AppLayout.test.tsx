@@ -63,7 +63,9 @@ describe('shared application layout', () => {
 
     expect(within(sidebar).getByText('Dashboard')).toBeTruthy();
     expect(within(sidebar).getByRole('link', { name: /Guardian SOS/ }).getAttribute('href')).toBe('#/guardian');
-    expect(within(sidebar).getByText('Blood Network')).toBeTruthy();
+    expect(within(sidebar).getByRole('link', { name: 'Blood Center' }).getAttribute('href')).toBe('#/auth/blood-center');
+    expect(within(sidebar).queryByText('Blood Requests')).toBeNull();
+    expect(within(sidebar).queryByText('Blood Network')).toBeNull();
     expect(within(sidebar).getByText('My Profile')).toBeTruthy();
 
     expect(within(sidebar).queryByText('Administration')).toBeNull();
@@ -74,6 +76,14 @@ describe('shared application layout', () => {
     ).toBe('page');
 
     expect(screen.getByText('Page content')).toBeTruthy();
+  });
+
+  it.each(['blood-center', 'donor', 'blood-requests'])('highlights Blood Center on %s', activePage => {
+    const { sidebar, container } = renderLayout({ activePage });
+    const link = within(sidebar).getByRole('link', { name: 'Blood Center' });
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(container.querySelector('.app-breadcrumb strong')?.textContent).toBe('Blood Center');
+    expect(within(sidebar).queryByRole('link', { name: 'Blood Requests' })).toBeNull();
   });
 
   it('filters navigation according to account roles', () => {
@@ -105,7 +115,7 @@ describe('shared application layout', () => {
     expect(drawer.open).toBe(true);
     expect(menuButton.getAttribute('aria-expanded')).toBe('true');
 
-    fireEvent.click(within(drawer).getByText('Blood Network'));
+    fireEvent.click(within(drawer).getByText('Blood Center'));
 
     expect(drawer.open).toBe(false);
     expect(menuButton.getAttribute('aria-expanded')).toBe('false');

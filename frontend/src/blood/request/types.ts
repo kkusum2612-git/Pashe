@@ -18,6 +18,9 @@ export interface BloodRequest {
   bloodGroup: BloodGroup;
   requiredUnits: number;
   hospitalName: string;
+  hospitalLatitude?: number | null;
+  hospitalLongitude?: number | null;
+  hospitalAddress?: string | null;
   urgency: BloodRequestUrgency;
   expiresAt: string;
   acceptedDonorsCount: number;
@@ -31,6 +34,9 @@ export interface CreateBloodRequest {
   bloodGroup: BloodGroup;
   requiredUnits: number;
   hospitalName: string;
+  hospitalLatitude: number;
+  hospitalLongitude: number;
+  hospitalAddress?: string | null;
   urgency: BloodRequestUrgency;
   expiresAt: string;
 }
