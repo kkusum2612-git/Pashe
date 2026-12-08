@@ -1,3 +1,4 @@
+
 export type Role =
   | 'USER'
   | 'ADMIN'
@@ -15,10 +16,12 @@ export interface User {
 
 export class ApiError extends Error {
   status: number;
+  body: unknown;
 
-  constructor(status: number) {
+  constructor(status: number, body?: unknown) {
     super(`Request failed (${status})`);
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -35,11 +38,15 @@ export async function request<T>(
 ): Promise<T> {
 
   const headers: Record<string, string> = {
-    Accept: responseType === 'blob' ? '*/*' : 'application/json'
+    Accept: responseType === 'blob'
+      ? '*/*'
+      : 'application/json'
   };
 
   if (method !== 'GET') {
-    const csrf = await request<{ token: string }>('/auth/csrf');
+    const csrf = await request<{ token: string }>(
+      '/auth/csrf'
+    );
 
     headers['X-CSRF-TOKEN'] = csrf.token;
 
@@ -67,11 +74,17 @@ export async function request<T>(
     if (
       response.status === 401 &&
       retry &&
-      (path === '/auth/session' || !path.startsWith('/auth/'))
+      (
+        path === '/auth/session' ||
+        !path.startsWith('/auth/')
+      )
     ) {
       try {
         refreshing ??= request(
-          '/auth/refresh', 'POST', undefined, false
+          '/auth/refresh',
+          'POST',
+          undefined,
+          false
         ).finally(() => {
           refreshing = null;
         });
@@ -93,20 +106,47 @@ export async function request<T>(
       }
 
       return request<T>(
-        path, method, body, false, responseType
+        path,
+        method,
+        body,
+        false,
+        responseType
       );
     }
 
     if (
       response.status === 401 &&
-      !['/auth/login', '/auth/session', '/auth/refresh'].includes(path)
+      ![
+        '/auth/login',
+        '/auth/session',
+        '/auth/refresh'
+      ].includes(path)
     ) {
       window.dispatchEvent(
         new Event('pashe:session-expired')
       );
     }
 
-    throw new ApiError(response.status);
+    // Preserve structured API error responses.
+    // Existing callers can continue using error.status.
+
+    let errorBody: unknown;
+
+    try {
+      const contentType =
+        response.headers.get('content-type') ?? '';
+
+      if (
+        contentType.includes('application/json') ||
+        contentType.includes('+json')
+      ) {
+        errorBody = await response.json();
+      }
+    } catch {
+      errorBody = undefined;
+    }
+
+    throw new ApiError(response.status, errorBody);
   }
 
   if (response.status === 204) {
@@ -117,14 +157,20 @@ export async function request<T>(
     return await response.blob() as unknown as T;
   }
 
-  if (!response.headers.get('content-type')?.includes('application/json')) {
+  if (
+    !response.headers.get('content-type')
+      ?.includes('application/json')
+  ) {
     throw new ApiError(503);
   }
 
   return response.json() as Promise<T>;
 }
 
-export function canAccess(user: User | null, roles: Role[]) {
+export function canAccess(
+  user: User | null,
+  roles: Role[]
+) {
   return !!user?.emailVerified &&
     roles.some(role => user.roles.includes(role));
 }
