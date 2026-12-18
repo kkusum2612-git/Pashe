@@ -16,6 +16,7 @@ export interface DonorAlert {
   respondedAt: string | null;
   requestStatus: 'ACTIVE' | 'EXPIRED' | 'FULFILLED';
   canRespond: boolean;
+  donationConfirmed?: boolean;
 }
 
 export function getDonorAlerts(): Promise<DonorAlert[]> {

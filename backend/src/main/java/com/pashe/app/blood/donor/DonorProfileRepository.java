@@ -60,6 +60,17 @@ public class DonorProfileRepository {
             """, (rs, rowNum) -> mapRow(rs), lastDonationCutoff);
     }
 
+    /** Preserve confirmed history even if a profile edit races with confirmation. */
+    public void recordConfirmedDonation(UUID donorId, LocalDate date) {
+        int updated = db.update("""
+            UPDATE blood_donor_profiles
+            SET last_confirmed_donation_date = GREATEST(last_confirmed_donation_date, ?),
+                last_donation_date = GREATEST(last_donation_date, ?), updated_at = clock_timestamp()
+            WHERE user_id = ?
+            """, date, date, donorId);
+        if (updated != 1) throw new IllegalStateException("Donor profile missing during confirmation");
+    }
+
     public DonorProfile save(
             UUID userId,
             DonorProfileRequest request) {
@@ -79,7 +90,7 @@ public class DonorProfileRepository {
             DO UPDATE SET
                 blood_group = EXCLUDED.blood_group,
                 area = EXCLUDED.area,
-                last_donation_date = EXCLUDED.last_donation_date,
+                last_donation_date = GREATEST(EXCLUDED.last_donation_date, blood_donor_profiles.last_confirmed_donation_date),
                 available = EXCLUDED.available,
                 latitude = EXCLUDED.latitude,
                 longitude = EXCLUDED.longitude,

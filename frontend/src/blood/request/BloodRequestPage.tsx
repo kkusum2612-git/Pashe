@@ -10,6 +10,7 @@ import type {
 import LocationPicker from '../../shared/location/LocationPicker';
 import type { Coordinates } from '../../shared/location/types';
 import './bloodRequests.css';
+import DonationConfirmation from '../donation/DonationConfirmation';
 
 const bloodGroups: BloodGroup[] = [
   'A+', 'A-', 'B+', 'B-',
@@ -470,6 +471,13 @@ export default function BloodRequestPage({
                     )}
                   />
                 </div>
+                {item.status === 'ACTIVE' && item.acceptedDonorsCount > item.confirmedUnits && (
+                  <DonationConfirmation requestId={item.id} bn={bn} offline={offline} onConfirmed={updated => {
+                    setRequests(previous => previous.map(row => row.id === updated.id ? updated : row));
+                    setRefreshKey(value => value + 1);
+                    if (updated.status === 'FULFILLED') setFilter('past');
+                  }} />
+                )}
               </article>
             ))}
           </div>

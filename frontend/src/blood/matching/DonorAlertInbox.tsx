@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getDonorAlerts, respondToDonorAlert } from './api';
 import type { DonorAlert } from './api';
 import HospitalLocation from './HospitalLocation';
+import DonationCodePanel from '../donation/DonationCodePanel';
 import './donorAlerts.css';
 
 export default function DonorAlertInbox({ bn = false, offline = false, onPendingCountChange }: {
@@ -89,7 +90,8 @@ export default function DonorAlertInbox({ bn = false, offline = false, onPending
               <button type="button" className="blood-alert-accept" disabled={offline || busy !== null} onClick={() => { void respond(alert.requestId, 'accept'); }}>{busy === alert.requestId ? t('Responding…', 'উত্তর দেওয়া হচ্ছে…') : t('Accept', 'গ্রহণ করুন')}</button>
               <button type="button" className="blood-alert-decline" disabled={offline || busy !== null} onClick={() => { void respond(alert.requestId, 'decline'); }}>{t('Decline', 'প্রত্যাখ্যান করুন')}</button>
             </div>}
-            {alert.responseStatus === 'ACCEPTED' && <p className="blood-alert-response">{t('Accepted — donation is not yet confirmed.', 'গ্রহণ করা হয়েছে — রক্তদান এখনও নিশ্চিত হয়নি।')}</p>}
+            {alert.responseStatus === 'ACCEPTED' && <p className="blood-alert-response">{alert.donationConfirmed ? t('Donation confirmed — certificate available in Donation history.', 'রক্তদান নিশ্চিত — ইতিহাসে সনদ পাওয়া যাবে।') : t('Accepted — donation is not yet confirmed.', 'গ্রহণ করা হয়েছে — রক্তদান এখনও নিশ্চিত হয়নি।')}</p>}
+            {alert.responseStatus === 'ACCEPTED' && alert.requestStatus === 'ACTIVE' && !alert.donationConfirmed && <DonationCodePanel requestId={alert.requestId} bn={bn} offline={offline} />}
             {alert.responseStatus === 'DECLINED' && <p className="blood-alert-response">{t('Declined', 'প্রত্যাখ্যান করা হয়েছে')}</p>}
             {alert.requestStatus !== 'ACTIVE' && <p className="blood-alert-response">{alert.requestStatus === 'EXPIRED' ? t('Request expired', 'অনুরোধের মেয়াদ শেষ') : t('Request fulfilled', 'অনুরোধ পূরণ হয়েছে')}</p>}
             {alert.responseStatus === 'PENDING' && alert.requestStatus === 'ACTIVE' && !alert.canRespond && <p className="blood-alert-response">{t('Enough donors have responded.', 'পর্যাপ্ত রক্তদাতা সাড়া দিয়েছেন।')}</p>}
