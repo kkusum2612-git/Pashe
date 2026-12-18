@@ -15,7 +15,8 @@ export interface DonorProfileRequest {
   longitude?: number | null;
 }
 
-export interface DonorProfile extends DonorProfileRequest {
+export interface DonorProfile extends Omit<DonorProfileRequest, 'bloodGroup'> {
+  bloodGroup: BloodGroup | 'UNKNOWN';
   userId: string;
   createdAt: string;
   updatedAt: string;
@@ -38,7 +39,7 @@ export function saveDonorProfile(
 ): Promise<DonorProfile> {
   return request<DonorProfile>(
     '/blood/donor-profile',
-    'PUT',
+    'PATCH',
     profile
   );
 }

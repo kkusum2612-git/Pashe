@@ -726,3 +726,40 @@ body:has(.app-drawer[open]) {
     width: 100%;
   }
 }
+/* Separate emergency access from routine workspaces. */
+.app-passport-shortcut {
+  margin: 0 0 22px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--pashe-border);
+}
+.app-shell .app-passport-access {
+  color: #991b1b;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  font-weight: 700;
+}
+.app-shell .app-passport-access:hover,
+.app-shell .app-passport-access.app-nav-active {
+  color: #fff;
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+.app-shell .app-dashboard-passport {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff1f2;
+  color: #991b1b;
+  border: 1px solid #fecdd3;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 20px 0;
+  text-decoration: none;
+}
+.app-shell .app-dashboard-passport:hover { background: #ffe4e6; }
+.app-dashboard-passport span { flex: 1; display: grid; gap: 4px; }
+.app-dashboard-passport small { color: #9f1239; }
+.app-dashboard-passport svg { flex-shrink: 0; }
+.app-passport-access:focus-visible, .app-dashboard-passport:focus-visible {
+  outline: 2px solid #b91c1c; outline-offset: 2px;
+}

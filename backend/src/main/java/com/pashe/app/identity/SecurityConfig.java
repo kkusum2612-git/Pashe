@@ -280,6 +280,13 @@ public class SecurityConfig {
                         "/api/v1/medicine/schedule"
                 ).authenticated()
 
+                // Emergency QR Health Passport: public read only; owner routes require authentication.
+                .requestMatchers(HttpMethod.GET, "/api/v1/health-passport/emergency").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/health-passport/me").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/health-passport/me").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/health-passport/me/token").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/health-passport/me/token").authenticated()
+
                 .anyRequest().denyAll()
         )
 
@@ -304,6 +311,11 @@ public class SecurityConfig {
                     // with an expired access cookie.
 
                     String path = req.getRequestURI();
+
+                    // A public emergency read must not fail because of an expired login cookie.
+                    if ("GET".equals(req.getMethod()) && "/api/v1/health-passport/emergency".equals(path)) {
+                        return null;
+                    }
 
                     if (path.startsWith("/api/v1/auth/")
                             && !path.endsWith("/session")) {

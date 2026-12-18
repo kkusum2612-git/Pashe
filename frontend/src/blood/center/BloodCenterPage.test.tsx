@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import BloodCenterPage from './BloodCenterPage';
 
 vi.mock('../request/BloodRequestPage', () => ({ default: () => <div><h2>Request workspace</h2><input aria-label="Draft hospital" /></div> }));
-vi.mock('../donor/DonorProfilePage', () => ({ default: ({ showAlerts }: { showAlerts?: boolean }) => <div><h3>Profile fields</h3>{showAlerts && <h3>Embedded inbox</h3>}</div> }));
 vi.mock('../matching/DonorAlertInbox', () => ({ default: () => <section><h3>Alert inbox</h3></section> }));
 afterEach(cleanup);
 
@@ -18,16 +17,15 @@ describe('Blood Center workspace', () => {
     fireEvent.click(within(nav).getByRole('button', { name: 'Donation alerts' }));
     expect(screen.getByRole('heading', { name: 'Alert inbox' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Request workspace' })).toBeNull();
-    fireEvent.click(within(nav).getByRole('button', { name: 'Donor profile' }));
-    expect(screen.getByRole('heading', { name: 'Profile fields' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Embedded inbox' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Alert inbox' })).toBeNull();
+    expect(within(nav).queryByRole('button', { name: 'Donor profile' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Manage donor preferences in My Profile' }).getAttribute('href')).toBe('#/auth/profile');
     fireEvent.click(within(nav).getByRole('button', { name: 'My requests' }));
     expect((screen.getByRole('textbox', { name: 'Draft hospital' }) as HTMLInputElement).value).toBe('Test Hospital');
   });
-  it('can open a legacy route directly into the donor profile', () => {
-    render(<BloodCenterPage initialSection="profile" />);
-    expect(screen.getByRole('heading', { name: 'Profile fields' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Request workspace' })).toBeNull();
+  it('has no separate medical or donor information editor', () => {
+    render(<BloodCenterPage />);
+    expect(screen.queryByRole('combobox', { name: 'Blood group' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Health Passport' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Manage donor preferences in My Profile' })).toBeTruthy();
   });
 });

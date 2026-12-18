@@ -5,6 +5,12 @@ export default function AppIcon({ name, size = 20 }: {
   let content;
 
   switch (name) {
+    case 'health-passport':
+      content = <>
+        <rect x="3" y="4" width="18" height="16" rx="3" />
+        <path d="M6 12h3l2-4 2 8 2-4h3" />
+      </>;
+      break;
     case 'guardian':
       content = <>
         <path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7l-9-4Z" />

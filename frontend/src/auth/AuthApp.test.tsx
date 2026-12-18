@@ -51,6 +51,7 @@ describe('authentication screens', () => {
       if (url.endsWith('/auth/csrf')) return jsonResponse({ token: 'csrf-token' });
       if (url.endsWith('/auth/refresh')) return new Response(null, { status: 401 });
       if (url.endsWith('/auth/login')) return jsonResponse(authenticatedUser);
+      if (url.endsWith('/health-passport/me')) return new Response(null, { status: 404 });
       throw new Error(`Unexpected API request: ${url}`);
     });
 
@@ -61,6 +62,8 @@ describe('authentication screens', () => {
     await user.click(screen.getByRole('button', { name: /Sign in/ }));
 
     expect(await screen.findByText('Your profile')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Medical information' })).toBeTruthy();
+    expect(await screen.findByLabelText('Blood group')).toBeTruthy();
     expect(
       within(screen.getByRole('main')).getByText('tester@example.test')
     ).toBeTruthy();

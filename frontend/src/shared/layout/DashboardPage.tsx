@@ -8,8 +8,8 @@ const descriptions: Record<string, [string, string]> = {
     'SOS, কেয়ার সার্কেল পরিচালনা করুন।'
   ],
   donor: [
-    'Manage your blood donor information and availability.',
-    'রক্তদাতার তথ্য এবং রক্তদানের প্রস্তুতি পরিচালনা করুন।'
+    'Request blood, respond to donation alerts and view donation history.',
+    'রক্তের অনুরোধ করুন, রক্তদানের অনুরোধে সাড়া দিন এবং ইতিহাস দেখুন।'
   ],
   ambulance: [
     'Manage ambulance-related services.',
@@ -28,8 +28,8 @@ const descriptions: Record<string, [string, string]> = {
     'প্রশাসনিক কার্যক্রম পরিচালনা করুন।'
   ],
   profile: [
-    'View and update your personal information.',
-    'আপনার ব্যক্তিগত তথ্য দেখুন ও পরিবর্তন করুন।'
+    'Update your personal, medical and donor information.',
+    'ব্যক্তিগত, স্বাস্থ্য ও রক্তদানের তথ্য পরিবর্তন করুন।'
   ],
 };
 
@@ -41,6 +41,7 @@ export default function DashboardPage({ user, bn }: {
 
   const items = getNavigation(user)
     .filter(item => item.page !== 'dashboard');
+  const passport = items.find(item => item.page === 'health-passport');
 
   return (
     <>
@@ -57,12 +58,19 @@ export default function DashboardPage({ user, bn }: {
         </p>
       </div>
 
+      {passport && <a href="#/auth/health-passport" className="app-dashboard-passport">
+        <AppIcon name="health-passport" size={28} />
+        <span><strong>{bn ? passport.bn : passport.en}</strong>
+          <small>{t('Emergency QR access', 'জরুরি কিউআর অ্যাক্সেস')}</small></span>
+        <AppIcon name="arrow" />
+      </a>}
+
       <h2 className="app-dashboard-heading">
         {t('Your services', 'আপনার সেবাসমূহ')}
       </h2>
 
       <div className="app-dashboard-grid">
-        {items.map(item => (
+        {items.filter(item => item.page !== 'health-passport').map(item => (
           <a
             key={item.page}
             href={item.href ?? `#/auth/${item.page}`}

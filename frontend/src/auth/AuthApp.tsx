@@ -4,6 +4,8 @@ import { ApiError, canAccess, request, validPhone } from './api';
 import type { Role, User } from './api';
 import './auth.css';
 import BloodCenterPage from '../blood/center/BloodCenterPage';
+import HealthPassportPage from '../healthpassport/HealthPassportPage';
+import ProfileHealthSection from '../healthpassport/ProfileHealthSection';
 import OperatorWorkspace from '../ambulance/profile/OperatorWorkspace';
 import AdminAmbulanceWorkspace from '../ambulance/profile/AdminAmbulanceWorkspace';
 import VerifiedAmbulanceDirectory from '../ambulance/profile/VerifiedAmbulanceDirectory';
@@ -15,9 +17,9 @@ import { useLanguage } from '../shared/i18n/useLanguage';
 import type { LocalizedText } from '../shared/i18n/useLanguage';
 import MedicineCarePage from '../medicine/MedicineCarePage';
 
-type Page = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'profile' | 'admin' | 'ambulance' | 'pharmacy' | 'donor' | 'blood-requests' | 'blood-center' | 'dashboard' | 'verified-ambulances' | 'medicine';
+type Page = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'profile' | 'admin' | 'ambulance' | 'pharmacy' | 'donor' | 'blood-requests' | 'blood-center' | 'dashboard' | 'verified-ambulances' | 'medicine' | 'health-passport';
 
-const pages: Page[] = ['login', 'register', 'verify', 'forgot', 'reset', 'profile', 'admin', 'ambulance', 'pharmacy', 'donor', 'blood-requests', 'blood-center', 'dashboard', 'verified-ambulances', 'medicine'];
+const pages: Page[] = ['login', 'register', 'verify', 'forgot', 'reset', 'profile', 'admin', 'ambulance', 'pharmacy', 'donor', 'blood-requests', 'blood-center', 'dashboard', 'verified-ambulances', 'medicine', 'health-passport'];
 const rolePages: Partial<Record<Page, Role>> = workspaceRoles;
 
 const titles: Record<Page, LocalizedText> = {
@@ -36,6 +38,7 @@ const titles: Record<Page, LocalizedText> = {
   dashboard: ['Dashboard', 'ড্যাশবোর্ড'],
   'verified-ambulances': ['Verified ambulances', 'যাচাইকৃত অ্যাম্বুলেন্স'],
   medicine: ['Medicine Care', 'ওষুধ সেবা'],
+  'health-passport': ['Health Passport', 'হেলথ পাসপোর্ট'],
 };
 
 const roleTitles: Record<Role, LocalizedText> = {
@@ -284,6 +287,7 @@ export default function AuthApp({ route }: { route: string }) {
     page === 'dashboard' ||
     page === 'verified-ambulances' ||
     page === 'medicine' ||
+    page === 'health-passport' ||
     !!rolePages[page];
 
   let content: ReactNode;
@@ -317,9 +321,10 @@ export default function AuthApp({ route }: { route: string }) {
     content = <DashboardPage user={user} bn={bn} />;
   } else if (page === 'medicine' && user) {
     content = <MedicineCarePage key={user.id} offline={offline} />;
+  } else if (page === 'health-passport' && user) {
+    content = <HealthPassportPage key={user.id} bn={bn} offline={offline} />;
   } else if (bloodCenterPage && user) {
-    content = <BloodCenterPage key={`${user.id}:${page}`} bn={bn} offline={offline}
-      initialSection={page === 'donor' ? 'profile' : 'requests'} />;
+    content = <BloodCenterPage key={`${user.id}:${page}`} bn={bn} offline={offline} />;
   } else {
     content = <form key={page + (user?.id || '')} onSubmit={submit}>
       <fieldset disabled={busy || offline}>
@@ -455,11 +460,12 @@ export default function AuthApp({ route }: { route: string }) {
         offline={offline}
       >
         <section
-          className={`auth-card app-content-card${page === 'dashboard' || bloodCenterPage || page === 'verified-ambulances' || page === 'medicine' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
+          className={`auth-card app-content-card${page === 'profile' || page === 'dashboard' || bloodCenterPage || page === 'verified-ambulances' || page === 'medicine' || page === 'health-passport' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
         >
           <h1 id="page-title">{t(...titles[page])}</h1>
           {feedback}
           {content}
+          {page === 'profile' && <ProfileHealthSection key={user.id} bn={bn} offline={offline} />}
         </section>
       </AppLayout>
     );
@@ -511,6 +517,7 @@ export default function AuthApp({ route }: { route: string }) {
           {user?.emailVerified && <>
             <a href="#/auth/dashboard">{t('Dashboard', 'ড্যাশবোর্ড')}</a>
             <a href="#/auth/blood-center">{t('Blood Center', 'ব্লাড সেন্টার')}</a>
+            <a href="#/auth/health-passport">{t('Health Passport', 'হেলথ পাসপোর্ট')}</a>
             <a href="#/auth/verified-ambulances">{t('Verified Ambulances', 'যাচাইকৃত অ্যাম্বুলেন্স')}</a>
           </>}
 

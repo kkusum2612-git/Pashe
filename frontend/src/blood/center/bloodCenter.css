@@ -18,3 +18,5 @@
   .blood-center .blood-center-nav button { flex: 1 1 7rem; font-size: .875rem; padding: .6rem .45rem; }
   .blood-center-nav svg { width: 17px; height: 17px; }
 }
+
+.blood-center-profile-link { width: fit-content; color: #1d4ed8; font-size: .9rem; font-weight: 600; }

@@ -71,6 +71,16 @@ public class DonorProfileRepository {
         if (updated != 1) throw new IllegalStateException("Donor profile missing during confirmation");
     }
 
+    /** Update only an existing donor, preserving enrollment, location and history. */
+    public void syncBloodGroup(UUID userId, String bloodGroup) {
+        db.update("""
+            UPDATE blood_donor_profiles SET blood_group = ?,
+                available = CASE WHEN ? = 'UNKNOWN' THEN FALSE ELSE available END,
+                updated_at = clock_timestamp()
+            WHERE user_id = ? AND blood_group <> ?
+            """, bloodGroup, bloodGroup, userId, bloodGroup);
+    }
+
     public DonorProfile save(
             UUID userId,
             DonorProfileRequest request) {

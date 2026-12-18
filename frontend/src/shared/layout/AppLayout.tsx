@@ -41,6 +41,7 @@ export default function AppLayout({
     .map(item => item.page === 'donor'
       ? { ...item, en: 'Blood Center', bn: 'ব্লাড সেন্টার', href: '#/auth/blood-center' }
       : item);
+  const passport = items.find(item => item.page === 'health-passport');
   const activeItem = items.find(item => item.page === selectedPage);
   const initial = user.fullName.trim().slice(0, 1).toUpperCase();
 
@@ -138,12 +139,21 @@ export default function AppLayout({
     return (
       <>
         <div className="app-navigation">
+          {passport && <div className="app-passport-shortcut">
+            <a href="#/auth/health-passport"
+              className={`app-nav-link app-passport-access${selectedPage === passport.page ? ' app-nav-active' : ''}`}
+              aria-current={selectedPage === passport.page ? 'page' : undefined}
+              onClick={closeMenu}>
+              <AppIcon name="health-passport" size={22} />
+              <span>{bn ? passport.bn : passport.en}</span>
+            </a>
+          </div>}
           <p className="app-nav-heading">
             {t('WORKSPACE', 'কর্মক্ষেত্র')}
           </p>
 
           <nav aria-label={t('Main navigation', 'প্রধান নেভিগেশন')}>
-            {items.map(item => (
+            {items.filter(item => item.page !== 'health-passport').map(item => (
               <a
                 key={item.page}
                 href={item.href ?? `#/auth/${item.page}`}
