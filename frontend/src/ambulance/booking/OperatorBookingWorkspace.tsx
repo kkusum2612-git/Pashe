@@ -472,6 +472,13 @@ export default function OperatorBookingWorkspace({
                 lastUpdated={dispatch.lastUpdated}
               />
 
+              <p className="am-muted">
+                {t(
+                  'Select the assigned ambulance above and start GPS updates. Keep this tab visible. Anyone with the requester’s tracking link can view the reported location.',
+                  'উপরে নির্ধারিত অ্যাম্বুলেন্সটি বেছে নিয়ে জিপিএস আপডেট চালু করুন। এই ট্যাবটি খোলা ও দৃশ্যমান রাখুন। যাঁর কাছে যাত্রীর ট্র্যাকিং লিংক আছে, তিনি অবস্থান দেখতে পাবেন।'
+                )}
+              </p>
+
               <div className="am-actions">
 
                 {nextAction(trip) && (
