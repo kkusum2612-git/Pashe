@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Ambulance tracking · Pashe</title>
+<style>
+body{margin:0;background:#f1f5f9;color:#0f172a;font:1rem/1.55 system-ui}
+main{max-width:28rem;margin:8vh auto;padding:1.5rem;background:white;border:1px solid #e2e8f0;border-radius:18px}
+strong,a{color:#1d4ed8} h1{font-size:1.5rem} output{display:block;font-size:2rem;font-weight:700}
+small{display:block;color:#475569;margin-top:1rem} a{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<strong>Pashe · পাশে</strong>
+<h1>Ambulance tracking</h1>
+<div aria-live="polite">
+<div id="phase">Checking link…</div>
+<output id="eta"></output>
+</div>
+<p id="position"></p>
+<a hidden id="map" rel="noopener noreferrer" target="_blank">View location on Google Maps ↗</a>
+<small id="note"></small>
+</main>
+<script>
+const token = location.hash.slice(1)
+const field = id => document.getElementById(id)
+function clearView(message) {
+  field('phase').textContent = message
+  for (const id of ['eta','position','note']) field(id).textContent = ''
+  field('map').hidden = true
+  field('map').removeAttribute('href')
+}
+function display(data) {
+  clearView({ASSIGNED:'Heading to pickup', ARRIVED:'At pickup', IN_PROGRESS:'Heading to destination'}[data.status])
+  field('eta').textContent = data.status === 'ARRIVED' ? 'Arrived'
+    : data.minutes == null ? 'ETA unavailable' : 'About ' + data.minutes + ' min'
+  if (data.latitude == null || data.longitude == null) {
+    field('position').textContent = 'Waiting for a recent GPS update…'
+    return
+  }
+  const point = data.latitude.toFixed(5) + ', ' + data.longitude.toFixed(5)
+  field('position').textContent = point + ' · Updated ' + new Date(data.updated).toLocaleTimeString()
+  field('map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(point)
+  field('map').hidden = false
+  field('note').textContent = 'Refreshes every 10 seconds. ETA uses straight-line distance at 25 km/h and excludes traffic.'
+}
+async function refresh() {
+  const closed = 'Link unavailable. It may have expired or the trip may have ended.'
+  if (!/^[a-f0-9]{64}$/.test(token)) return clearView(closed)
+  try {
+    const response = await fetch('/api/v1/ambulance/tracking/live', {
+      credentials:'omit', cache:'no-store', headers:{'X-Tracking-Token':token},
+      signal:AbortSignal.timeout(9000)
+    })
+    if (response.status === 404) return clearView(closed)
+    if (!response.ok) throw Error()
+    display(await response.json())
+  } catch {
+    clearView('Live updates unavailable. Retrying…')
+  }
+  setTimeout(refresh, 10000)
+}
+window.addEventListener('hashchange', () => location.reload())
+refresh()
+</script>
+</body>
+</html>

@@ -17,6 +17,8 @@ import {
 
 import { useBookingPolling } from './useBookingPolling';
 
+import TrackingPanel from '../tracking/TrackingPanel';
+
 import './booking.css';
 
 interface Props {
@@ -221,6 +223,11 @@ export default function PatientBookingWorkspace({
             stale={stale}
             lastUpdated={lastUpdated}
           />
+
+          {!offline && !stale &&
+            ['ASSIGNED', 'ARRIVED', 'IN_PROGRESS'].includes(selected.status) && (
+              <TrackingPanel key={selected.id} bookingId={selected.id} />
+            )}
 
           {canCancelBooking(selected.status) && (
             <button

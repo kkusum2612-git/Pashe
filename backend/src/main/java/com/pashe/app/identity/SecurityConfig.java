@@ -158,6 +158,11 @@ public class SecurityConfig {
                 ).hasRole("ADMIN")
 
                 // =========================================
+                // Feature 4: Only the token-protected read is public.
+                .requestMatchers(HttpMethod.GET, "/api/v1/ambulance/tracking/live").permitAll()
+                .requestMatchers("/api/v1/ambulance/tracking/**").authenticated()
+
+                // =========================================
                 // Ambulance Feature 1: Verified directory
                 // =========================================
 
