@@ -153,6 +153,17 @@ public class BloodRequestRepository {
             """, requestId) == 1;
     }
 
+    /** Called under the request lock in the donation confirmation transaction. */
+    public boolean incrementConfirmedUnits(UUID requestId) {
+        return db.update("""
+            UPDATE blood_requests SET confirmed_units = confirmed_units + 1,
+                status = CASE WHEN confirmed_units + 1 >= required_units THEN 'FULFILLED' ELSE status END,
+                updated_at = clock_timestamp()
+            WHERE id = ? AND status = 'ACTIVE' AND expires_at > clock_timestamp()
+                AND confirmed_units < required_units AND confirmed_units < accepted_donors_count
+            """, requestId) == 1;
+    }
+
     public void scheduleNextMatchingSearch(UUID requestId, int stage, OffsetDateTime nextSearchAt) {
         db.update("""
             UPDATE blood_requests SET matching_stage = ?, matching_next_search_at = ?

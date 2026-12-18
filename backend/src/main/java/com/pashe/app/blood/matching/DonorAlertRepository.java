@@ -33,7 +33,9 @@ public class DonorAlertRepository {
                     ELSE r.status END AS request_status,
                (a.response_status = 'PENDING' AND r.status = 'ACTIVE'
                 AND r.expires_at > clock_timestamp()
-                AND r.required_units > GREATEST(r.accepted_donors_count, r.confirmed_units)) AS can_respond
+                AND r.required_units > GREATEST(r.accepted_donors_count, r.confirmed_units)) AS can_respond,
+               EXISTS (SELECT 1 FROM blood_donation_records d WHERE d.request_id = a.request_id
+                   AND d.donor_user_id = a.donor_user_id AND d.confirmed_at IS NOT NULL) AS donation_confirmed
         FROM blood_donor_alerts a JOIN blood_requests r ON r.id = a.request_id
         WHERE a.donor_user_id = ?
         """;
@@ -45,7 +47,7 @@ public class DonorAlertRepository {
                 rs.getString("urgency"), rs.getObject("expires_at", OffsetDateTime.class),
                 rs.getDouble("distance_km"), rs.getObject("notified_at", OffsetDateTime.class),
                 rs.getString("response_status"), rs.getObject("responded_at", OffsetDateTime.class),
-                rs.getString("request_status"), rs.getBoolean("can_respond"));
+                rs.getString("request_status"), rs.getBoolean("can_respond"), rs.getBoolean("donation_confirmed"));
     }
 
     public List<DonorAlertView> findForDonor(UUID donorId) {

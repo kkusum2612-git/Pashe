@@ -244,7 +244,9 @@ public class SecurityConfig {
 
                 .requestMatchers(
                         "/api/v1/blood/donor-alerts",
-                        "/api/v1/blood/donor-alerts/**"
+                        "/api/v1/blood/donor-alerts/**",
+                        "/api/v1/blood/donations",
+                        "/api/v1/blood/donations/**"
                 ).authenticated()
 
                 // =========================================

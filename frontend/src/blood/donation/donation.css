@@ -1,0 +1,9 @@
+.blood-donation-box { display: grid; gap: .6rem; min-width: 0; padding: .9rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; margin-top: .65rem; }
+.blood-donation-box p, .blood-donation-box h3 { margin: 0; }
+.blood-donation-box label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
+.blood-donation-box input { min-width: 0; width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; padding: .65rem; font: inherit; background: white; color: #0f172a; }
+.blood-donation-box .blood-donation-code { font-family: ui-monospace, monospace; font-size: .85rem; }
+.blood-donation-button { border: 1px solid #1d4ed8; border-radius: 8px; color: #1d4ed8; background: white; font: inherit; font-weight: 600; min-height: 44px; padding: .5rem .8rem; cursor: pointer; justify-self: start; }
+.blood-donation-button:disabled { opacity: .55; cursor: not-allowed; }
+.blood-donation-box input:focus-visible, .blood-donation-button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.blood-donation-history { display: grid; gap: .65rem; max-width: 54rem; }
