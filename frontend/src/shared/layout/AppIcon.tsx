@@ -30,6 +30,10 @@ export default function AppIcon({ name, size = 20 }: {
       content = <path d="M12 3c-3 4-7 8-7 12a7 7 0 0 0 14 0c0-4-4-8-7-12Z" />;
       break;
 
+    case 'trip-history':
+      content = <path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3ZM9 8h6M9 12h6" />;
+      break;
+
     case 'verified-ambulances':
     case 'ambulance':
       content = <>

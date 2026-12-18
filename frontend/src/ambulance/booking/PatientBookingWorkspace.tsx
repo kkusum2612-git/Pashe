@@ -207,6 +207,10 @@ export default function PatientBookingWorkspace({
         </div>
       )}
 
+      <a href="#/auth/trip-history">
+        {t('Trip History & Reviews', 'ট্রিপের ইতিহাস ও রিভিউ')}
+      </a>
+
       {selectedId && !selected && (
         <p role="status">
           {t(

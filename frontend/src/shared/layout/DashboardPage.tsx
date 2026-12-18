@@ -15,6 +15,10 @@ const descriptions: Record<string, [string, string]> = {
     'Manage ambulance-related services.',
     'অ্যাম্বুলেন্স সংক্রান্ত সেবা পরিচালনা করুন।'
   ],
+  'trip-history': [
+    'Download receipts and rate completed ambulance trips.',
+    'রসিদ ডাউনলোড করুন ও সম্পন্ন ট্রিপের রেটিং দিন।'
+  ],
   'verified-ambulances': [
     'Browse verified ambulance providers.',
     'যাচাইকৃত অ্যাম্বুলেন্স সেবা প্রদানকারীদের খুঁজুন।'
