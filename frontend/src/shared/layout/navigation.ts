@@ -52,6 +52,11 @@ export const navigationItems: NavigationItem[] = [
     bn: 'অ্যাম্বুলেন্স খুঁজুন',
   },
   {
+    page: 'trip-history',
+    en: 'Trip History & Reviews',
+    bn: 'ট্রিপের ইতিহাস ও রিভিউ',
+  },
+  {
     page: 'ambulance',
     en: 'Ambulance Workspace',
     bn: 'অ্যাম্বুলেন্স কর্মক্ষেত্র',

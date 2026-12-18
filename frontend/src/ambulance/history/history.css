@@ -1,0 +1,24 @@
+.trip-history { margin-block: 1rem; min-width: 0; }
+.trip-history h4 { margin: 0 0 .65rem; }
+.trip-list { display: grid; gap: .5rem; max-height: 16rem; overflow: auto; }
+.trip-list button {
+  display: grid;
+  gap: .3rem;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #94a3b8;
+  border-radius: .8rem;
+  padding: .85rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.trip-list button[aria-pressed="true"] {
+  border-color: #0d9488;
+  box-shadow: inset 4px 0 #0d9488;
+  background: #0d948811;
+}
+.trip-list span { font-size: .88rem; }
+.trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1rem; }
+.trip-actions select { padding: .45rem; font: inherit; border-radius: .5rem; }
