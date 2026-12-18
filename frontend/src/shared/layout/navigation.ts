@@ -27,6 +27,11 @@ export const navigationItems: NavigationItem[] = [
     bn: 'ড্যাশবোর্ড',
   },
   {
+    page: 'health-passport',
+    en: 'Health Passport',
+    bn: 'হেলথ পাসপোর্ট',
+  },
+  {
     page: 'medicine',
     en: 'Medicine Care',
     bn: 'ওষুধ সেবা',

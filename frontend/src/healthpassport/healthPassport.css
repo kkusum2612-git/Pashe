@@ -1,0 +1,35 @@
+.hp-panel { max-width: 54rem; min-width: 0; width: 100%; color: #1e293b; }
+.hp-panel h2, .hp-card h1, .hp-card h3, .hp-card p { margin: 0; }
+.hp-panel > .hp-muted { margin: .5rem 0 1rem; }
+.hp-stack { display: grid; gap: 1rem; min-width: 0; }
+.hp-card { padding: clamp(1rem, 3vw, 1.5rem); background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; min-width: 0; }
+.hp-card label { display: grid; gap: .4rem; font-weight: 600; font-size: .95rem; }
+.hp-card textarea, .hp-card select, .hp-card input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid #cbd5e1; border-radius: 8px; padding: .65rem; font: inherit; font-weight: 400; color: #1e293b; background: #fff; }
+.hp-card textarea { resize: vertical; }
+.hp-card .hp-consent { display: flex; align-items: flex-start; gap: .6rem; font-weight: 400; line-height: 1.5; }
+.hp-consent input { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin-top: .2rem; }
+.hp-muted { color: #64748b; font-size: .9rem; line-height: 1.6; }
+.hp-warning { color: #854d0e; background: #fffbeb; padding: .75rem; border-radius: 8px; line-height: 1.5; overflow-wrap: anywhere; }
+.hp-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.hp-panel .hp-button, .hp-emergency .hp-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: .6rem .85rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #1d4ed8; text-decoration: none; font: inherit; font-weight: 600; cursor: pointer; width: fit-content; max-width: 100%; }
+.hp-panel .hp-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+.hp-panel .hp-danger { color: #b91c1c; border-color: #fecaca; }
+.hp-panel .hp-button:disabled { opacity: .55; cursor: not-allowed; }
+.hp-panel :focus-visible, .hp-emergency :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.hp-qr { border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+.hp-qr img { display: block; max-width: 100%; height: auto; background: white; }
+.hp-notice { color: #166534; }
+.hp-error { color: #b91c1c; }
+.hp-emergency { box-sizing: border-box; min-height: 100dvh; max-width: 42rem; margin: auto; padding: 1rem; color: #1e293b; text-align: left; }
+.hp-emergency-header { display: flex; align-items: center; justify-content: space-between; padding: .5rem 0 1rem; color: #1d4ed8; }
+.hp-emergency h1 { font-size: clamp(1.4rem, 5vw, 2rem); }
+.hp-blood { display: flex; flex-direction: column; gap: .3rem; background: #fef2f2; padding: 1rem; border-radius: 10px; color: #991b1b; }
+.hp-blood strong { font-size: 2rem; }
+.hp-details { display: grid; gap: .85rem; margin: 0; }
+.hp-details > div { border-bottom: 1px solid #e2e8f0; padding-bottom: .75rem; }
+.hp-details dt { font-weight: 600; color: #475569; }
+.hp-details dd { margin: .35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+
+.hp-panel.app-profile-section { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; }
+.hp-panel .hp-card h3 { font-size: 1.1rem; }
+.hp-panel .hp-card .donor-form { min-width: 0; }

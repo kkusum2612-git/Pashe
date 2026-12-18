@@ -5,27 +5,18 @@ import type { BloodGroup } from './api';
 import LocationPicker from '../../shared/location/LocationPicker';
 import { coordinatesFrom } from '../../shared/location/types';
 import type { Coordinates } from '../../shared/location/types';
-import DonorAlertInbox from '../matching/DonorAlertInbox';
 import './donor.css';
-
-const bloodGroups: BloodGroup[] = [
-  'A+', 'A-', 'B+', 'B-',
-  'AB+', 'AB-', 'O+', 'O-'
-];
 
 export default function DonorProfilePage({
   bn = false,
   offline = false,
-  showAlerts = true,
+  bloodGroup,
 }: {
   bn?: boolean;
   offline?: boolean;
-  showAlerts?: boolean;
+  bloodGroup: BloodGroup;
 }) {
   const t = (en: string, bangla: string) => bn ? bangla : en;
-
-  const [bloodGroup, setBloodGroup] =
-    useState<BloodGroup | ''>('');
 
   const [area, setArea] = useState('');
   const [location, setLocation] = useState<Coordinates | null>(null);
@@ -46,7 +37,6 @@ export default function DonorProfilePage({
       .then(profile => {
         if (!active || !profile) return;
 
-        setBloodGroup(profile.bloodGroup);
         setArea(profile.area);
         setLocation(coordinatesFrom(profile.latitude, profile.longitude));
         setLastDonationDate(profile.lastDonationDate ?? '');
@@ -83,7 +73,6 @@ export default function DonorProfilePage({
         longitude: location?.longitude ?? null,
       });
 
-      setBloodGroup(profile.bloodGroup);
       setArea(profile.area);
       setLocation(coordinatesFrom(profile.latitude, profile.longitude));
       setLastDonationDate(profile.lastDonationDate ?? '');
@@ -135,7 +124,6 @@ export default function DonorProfilePage({
 
   return (
     <form className="donor-form" onSubmit={submit}>
-      {showAlerts && <DonorAlertInbox bn={bn} offline={offline} />}
       <p className="auth-hint">
         {t(
           'Join the Blood Network by providing your donor information.',
@@ -162,27 +150,7 @@ export default function DonorProfilePage({
       )}
 
       <fieldset disabled={busy || offline}>
-        <label className="auth-field">
-          {t('Blood group', 'রক্তের গ্রুপ')}
-
-          <select
-            value={bloodGroup}
-            onChange={event =>
-              setBloodGroup(event.target.value as BloodGroup | '')
-            }
-            required
-          >
-            <option value="">
-              {t('Select blood group', 'রক্তের গ্রুপ নির্বাচন করুন')}
-            </option>
-
-            {bloodGroups.map(group => (
-              <option key={group} value={group}>
-                {group}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p className="auth-hint">{t('Blood group from medical information:', 'স্বাস্থ্য তথ্যের রক্তের গ্রুপ:')} <strong>{bloodGroup}</strong></p>
 
         <label className="auth-field">
           {t('Last donation date', 'শেষ রক্তদানের তারিখ')}

@@ -20,8 +20,6 @@ import {
 import DonorProfilePage from './DonorProfilePage';
 import type { DonorProfile } from './api';
 
-vi.mock('../matching/DonorAlertInbox', () => ({ default: () => null }));
-
 const existingProfile: DonorProfile = {
   userId: 'test-user',
   bloodGroup: 'B+',
@@ -66,13 +64,11 @@ describe('donor profile', () => {
   it('loads and displays an existing profile', async () => {
     installApi(() => jsonResponse(existingProfile));
 
-    render(<DonorProfilePage />);
+    render(<DonorProfilePage bloodGroup="B+" />);
 
-    const group = await screen.findByRole('combobox', {
-      name: /Blood group/i,
-    }) as HTMLSelectElement;
-
-    expect(group.value).toBe('B+');
+    await screen.findByText('Blood group from medical information:');
+    expect(screen.getByText('B+')).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: /Blood group/i })).toBeNull();
 
     expect(screen.queryByLabelText('Area')).toBeNull();
     expect(screen.getByText('Mirpur, Dhaka')).toBeTruthy();
@@ -95,7 +91,7 @@ describe('donor profile', () => {
       }
 
       if (url.endsWith('/blood/donor-profile')) {
-        if (init?.method === 'PUT') {
+        if (init?.method === 'PATCH') {
           return jsonResponse({
             ...existingProfile,
             ...JSON.parse(String(init.body)),
@@ -108,12 +104,8 @@ describe('donor profile', () => {
       throw new Error(`Unexpected API request: ${url}`);
     });
 
-    render(<DonorProfilePage />);
-
-    await user.selectOptions(
-      await screen.findByRole('combobox'),
-      'O+'
-    );
+    render(<DonorProfilePage bloodGroup="O+" />);
+    await screen.findByText('Blood group from medical information:');
 
     await user.click(screen.getByRole('button', { name: 'Enter coordinates' }));
     await user.type(screen.getByLabelText('Latitude'), '23.87');
@@ -135,7 +127,7 @@ describe('donor profile', () => {
     const saveCall = fetchMock.mock.calls.find(
       ([url, init]) =>
         url.endsWith('/blood/donor-profile') &&
-        init?.method === 'PUT'
+        init?.method === 'PATCH'
     );
 
     expect(saveCall).toBeDefined();
@@ -159,18 +151,18 @@ describe('donor profile', () => {
       if (url.includes('/ambulance/fare/locations?')) {
         return jsonResponse([{ label: 'Kafrul, Dhaka', latitude: 23.79, longitude: 90.38 }]);
       }
-      if (init?.method === 'PUT') {
+      if (init?.method === 'PATCH') {
         return jsonResponse({ ...existingProfile, ...JSON.parse(String(init.body)) });
       }
       return jsonResponse(existingProfile);
     });
-    render(<DonorProfilePage />);
+    render(<DonorProfilePage bloodGroup="B+" />);
     await user.type(await screen.findByLabelText('Search location by name'), 'Kafrul');
     await user.click(screen.getByRole('button', { name: /^Search$/ }));
     await user.click(await screen.findByRole('button', { name: 'Kafrul, Dhaka' }));
     await user.click(screen.getByRole('button', { name: /Save donor profile/i }));
     expect(await screen.findByText('Donor profile saved successfully.')).toBeTruthy();
-    const saveCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+    const saveCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
     expect(JSON.parse(String(saveCall?.[1]?.body))).toMatchObject({
       area: 'Kafrul, Dhaka', latitude: 23.79, longitude: 90.38,
     });
@@ -184,7 +176,7 @@ describe('donor profile', () => {
         return jsonResponse({ token: 'csrf-token' });
       }
 
-      if (init?.method === 'PUT') {
+      if (init?.method === 'PATCH') {
         return jsonResponse({
           ...existingProfile,
           ...JSON.parse(String(init.body)),
@@ -194,7 +186,7 @@ describe('donor profile', () => {
       return jsonResponse(existingProfile);
     });
 
-    render(<DonorProfilePage />);
+    render(<DonorProfilePage bloodGroup="B+" />);
 
     fireEvent.change(
       await screen.findByLabelText('Last donation date'),
@@ -216,7 +208,7 @@ describe('donor profile', () => {
     const saveCall = fetchMock.mock.calls.find(
       ([url, init]) =>
         url.endsWith('/blood/donor-profile') &&
-        init?.method === 'PUT'
+        init?.method === 'PATCH'
     );
 
     expect(
@@ -234,7 +226,7 @@ describe('donor profile', () => {
   it('displays an error when loading fails', async () => {
     installApi(() => new Response(null, { status: 500 }));
 
-    render(<DonorProfilePage />);
+    render(<DonorProfilePage bloodGroup="B+" />);
 
     const alert = await screen.findByRole('alert');
 
@@ -255,14 +247,14 @@ describe('donor profile', () => {
         return jsonResponse({ token: 'csrf-token' });
       }
 
-      if (init?.method === 'PUT') {
+      if (init?.method === 'PATCH') {
         return new Response(null, { status: 500 });
       }
 
       return jsonResponse(existingProfile);
     });
 
-    render(<DonorProfilePage />);
+    render(<DonorProfilePage bloodGroup="B+" />);
 
     await user.click(
       await screen.findByRole('button', {
@@ -278,7 +270,7 @@ describe('donor profile', () => {
   it('prevents submission while offline', async () => {
     installApi(() => jsonResponse(existingProfile));
 
-    render(<DonorProfilePage offline />);
+    render(<DonorProfilePage bloodGroup="B+" offline />);
 
     const button = await screen.findByRole('button', {
       name: /Save donor profile/i,

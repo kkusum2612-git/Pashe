@@ -57,6 +57,7 @@ public class DonationConfirmationService {
         if (!"ACCEPTED".equals(alert.responseStatus())) throw conflict("Donor has not accepted");
         // Serialize confirmations for the same donor across different requests.
         var donor = donors.lockForMatchingResponse(record.donorUserId()).orElseThrow(DonationConfirmationService::notFound);
+        if ("UNKNOWN".equals(donor.bloodGroup())) throw conflict("Confirm donor blood group in My Profile first");
         OffsetDateTime now = OffsetDateTime.now();
         requireActive(request, now);
         LocalDate date = now.atZoneSameInstant(matching.policy().donationDateZone()).toLocalDate();

@@ -33,4 +33,10 @@ public class DonorProfileController {
 
         return service.saveProfile(userId, request);
     }
+
+    @PatchMapping
+    public DonorProfile savePreferences(Principal principal,
+            @Valid @RequestBody DonorProfileRequest request) {
+        return service.savePreferences(UUID.fromString(principal.getName()), request);
+    }
 }
