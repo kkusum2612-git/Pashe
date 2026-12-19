@@ -9,9 +9,30 @@ import type {
   MedicinePreview,
   MedicinePrescription,
   MedicineSafetyReport,
+  DoseLog,
+  DoseRecord,
+  MedicineStock,
 } from './types';
 
+import type { ReminderPlan } from './medicineDeviceStore';
+
 const BASE = '/medicine';
+
+export function getReminderPlan() {
+  return request<ReminderPlan>(BASE + '/tracking/reminders');
+}
+
+export function confirmMedicineSync(account: string) {
+  return request<void>(BASE + '/tracking/sync-presence', 'POST', { account });
+}
+
+export function getMedicineGrace(id: string) {
+  return request<{ minutes: number }>(BASE + '/tracking/stock/' + id + '/grace');
+}
+
+export function saveMedicineGrace(id: string, minutes: number) {
+  return request<void>(BASE + '/tracking/stock/' + id + '/grace', 'PUT', { minutes });
+}
 
 export function searchMedicines(query = '') {
   return request<CatalogMedicine[]>(
@@ -82,6 +103,23 @@ export function savePreferences(data: MedicinePreferences) {
     'PUT',
     data
   );
+}
+
+export function getDoseLogs(date: string) {
+  const query = date ? '?date=' + encodeURIComponent(date) : '';
+  return request<DoseLog[]>(BASE + '/tracking/doses' + query);
+}
+
+export function recordDose(data: DoseRecord) {
+  return request<DoseLog>(BASE + '/tracking/doses', 'POST', data);
+}
+
+export function getMedicineStocks() {
+  return request<MedicineStock[]>(BASE + '/tracking/stock');
+}
+
+export function addMedicineStock(medicineId: string, data: { eventId: string; quantity: number }) {
+  return request<MedicineStock>(BASE + '/tracking/stock/' + medicineId, 'POST', data);
 }
 
 export function getSchedule(date?: string) {

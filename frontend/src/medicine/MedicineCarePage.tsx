@@ -1,7 +1,7 @@
 
 
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import DosePatternPicker from './DosePatternPicker';
 import MedicinePreviewPanel from './MedicinePreviewPanel';
@@ -35,8 +35,10 @@ import './medicine.css';
 
 export default function MedicineCarePage({
   offline,
+  account,
 }: {
   offline: boolean;
+  account?: string;
 }) {
   const [safety, setSafety] = useState<MedicineSafetyReport | null>(null);
   const [safetyError, setSafetyError] = useState('');
@@ -61,6 +63,9 @@ export default function MedicineCarePage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const refreshMedicineStock = useCallback(() => {
+    void getMyMedicines().then(setMedicines).catch(() => setError('Unable to refresh the medicine list.'));
+  }, []);
 
   useEffect(() => {
     if (offline) return;
@@ -600,7 +605,13 @@ export default function MedicineCarePage({
           );
         })}
       </section>
-      <MedicineSchedulePanel offline={offline} revision={scheduleRevision} onTimezone={setTimezone} />
+      <div className="medicine-actions">
+        <a href="#/auth/urgent-medicine">Request urgent medicine</a>
+        <a href="#/auth/pharmacy-directory">Find a pharmacy</a>
+        <a href="#/auth/pharmacy-registration">Register a pharmacy</a>
+      </div>
+      <MedicineSchedulePanel account={account} offline={offline} revision={scheduleRevision}
+        onTimezone={setTimezone} medicines={medicines} onStockChanged={refreshMedicineStock} />
 
     </div>
   );

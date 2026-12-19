@@ -16,10 +16,13 @@ import { workspaceRoles } from '../shared/layout/navigation';
 import { useLanguage } from '../shared/i18n/useLanguage';
 import type { LocalizedText } from '../shared/i18n/useLanguage';
 import MedicineCarePage from '../medicine/MedicineCarePage';
+import PharmacyApplication, { PharmacyReview } from '../medicine/PharmacyApplication';
+import { PharmacyDirectory } from '../medicine/PharmacyWorkspace';
+import UrgentMedicinePage from '../medicine/UrgentMedicinePage';
 
-type Page = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'profile' | 'admin' | 'ambulance' | 'pharmacy' | 'donor' | 'blood-requests' | 'blood-center' | 'dashboard' | 'verified-ambulances' | 'medicine' | 'health-passport';
+type Page = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'profile' | 'admin' | 'ambulance' | 'pharmacy' | 'donor' | 'blood-requests' | 'blood-center' | 'dashboard' | 'verified-ambulances' | 'medicine' | 'pharmacy-registration' | 'pharmacy-directory' | 'urgent-medicine' | 'health-passport';
 
-const pages: Page[] = ['login', 'register', 'verify', 'forgot', 'reset', 'profile', 'admin', 'ambulance', 'pharmacy', 'donor', 'blood-requests', 'blood-center', 'dashboard', 'verified-ambulances', 'medicine', 'health-passport'];
+const pages: Page[] = ['login', 'register', 'verify', 'forgot', 'reset', 'profile', 'admin', 'ambulance', 'pharmacy', 'donor', 'blood-requests', 'blood-center', 'dashboard', 'verified-ambulances', 'medicine', 'pharmacy-registration', 'pharmacy-directory', 'urgent-medicine', 'health-passport'];
 const rolePages: Partial<Record<Page, Role>> = workspaceRoles;
 
 const titles: Record<Page, LocalizedText> = {
@@ -38,6 +41,9 @@ const titles: Record<Page, LocalizedText> = {
   dashboard: ['Dashboard', 'ড্যাশবোর্ড'],
   'verified-ambulances': ['Verified ambulances', 'যাচাইকৃত অ্যাম্বুলেন্স'],
   medicine: ['Medicine Care', 'ওষুধ সেবা'],
+  'pharmacy-registration': ['Pharmacy registration', 'ফার্মেসি নিবন্ধন'],
+  'pharmacy-directory': ['Find a pharmacy', 'ফার্মেসি খুঁজুন'],
+  'urgent-medicine': ['Urgent medicine request', 'জরুরি ওষুধের অনুরোধ'],
   'health-passport': ['Health Passport', 'হেলথ পাসপোর্ট'],
 };
 
@@ -81,6 +87,10 @@ export default function AuthApp({ route }: { route: string }) {
 
     const check = () => {
       if (mutationPending.current) return;
+      if (!navigator.onLine) {
+        setLoading(false);
+        return;
+      }
 
       const revision = sessionRevision.current;
 
@@ -286,7 +296,7 @@ export default function AuthApp({ route }: { route: string }) {
     bloodCenterPage ||
     page === 'dashboard' ||
     page === 'verified-ambulances' ||
-    page === 'medicine' ||
+    page === 'medicine' || page === 'pharmacy-registration' || page === 'pharmacy-directory' || page === 'urgent-medicine' ||
     page === 'health-passport' ||
     !!rolePages[page];
 
@@ -312,15 +322,24 @@ export default function AuthApp({ route }: { route: string }) {
   } else if (page === 'ambulance' && user) {
     content = <OperatorWorkspace key={user.id} offline={offline} />;
   } else if (page === 'admin' && user) {
-    content = <AdminAmbulanceWorkspace key={user.id} offline={offline} />;
+    content = <>
+      <AdminAmbulanceWorkspace key={user.id} offline={offline} />
+      <PharmacyReview key={'pharmacy-' + user.id} offline={offline} />
+    </>;
   } else if (page === 'verified-ambulances' && user) {
     content = <VerifiedAmbulanceDirectory key={user.id} offline={offline} />;
+  } else if (page === 'urgent-medicine' && user) {
+    content = <UrgentMedicinePage key={user.id + ':' + route} offline={offline} />;
+  } else if (page === 'pharmacy-directory' && user) {
+    content = <PharmacyDirectory key={user.id} offline={offline} />;
+  } else if ((page === 'pharmacy' || page === 'pharmacy-registration') && user) {
+    content = <PharmacyApplication key={user.id} offline={offline} />;
   } else if (rolePages[page]) {
     content = <p>{t('Your role has been verified. Workspace features are coming soon.', 'আপনার ভূমিকা যাচাই হয়েছে। কর্মক্ষেত্রের সুবিধা শীঘ্রই আসছে।')}</p>;
   } else if (page === 'dashboard' && user) {
     content = <DashboardPage user={user} bn={bn} />;
   } else if (page === 'medicine' && user) {
-    content = <MedicineCarePage key={user.id} offline={offline} />;
+    content = <MedicineCarePage key={user.id} account={user.id} offline={offline} />;
   } else if (page === 'health-passport' && user) {
     content = <HealthPassportPage key={user.id} bn={bn} offline={offline} />;
   } else if (bloodCenterPage && user) {
@@ -460,7 +479,7 @@ export default function AuthApp({ route }: { route: string }) {
         offline={offline}
       >
         <section
-          className={`auth-card app-content-card${page === 'profile' || page === 'dashboard' || bloodCenterPage || page === 'verified-ambulances' || page === 'medicine' || page === 'health-passport' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
+          className={`auth-card app-content-card${page === 'profile' || page === 'dashboard' || bloodCenterPage || page === 'verified-ambulances' || page === 'medicine' || page === 'pharmacy-registration' || page === 'pharmacy-directory' || page === 'urgent-medicine' || page === 'health-passport' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
         >
           <h1 id="page-title">{t(...titles[page])}</h1>
           {feedback}

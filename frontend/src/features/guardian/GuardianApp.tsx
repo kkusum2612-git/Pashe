@@ -5,6 +5,7 @@ import CareCircle from './CareCircle';
 import SosDashboard from './SosDashboard';
 import IncidentPage from './IncidentPage';
 import LocationSharing from './LocationSharing';
+import MedicineCirclePanel from '../../medicine/MedicineCirclePanel';
 import './guardian.css';
 
 export default function GuardianApp({ route = '' }: { route?: string }) {
@@ -23,7 +24,7 @@ export default function GuardianApp({ route = '' }: { route?: string }) {
     {loading ? <p role="status">Checking account / অ্যাকাউন্ট যাচাই হচ্ছে…</p> : user?.emailVerified ? <>
       <nav className="g-actions"><a href="#/guardian">SOS</a><a href="#/guardian/care-circle">Care Circle / কেয়ার সার্কেল</a></nav>
       {route.startsWith('/incidents/') ? <IncidentPage key={route} id={route.slice(11)} />
-        : route === '/care-circle' ? <CareCircle userId={user.id} />
+        : route === '/care-circle' ? <><CareCircle userId={user.id} /><MedicineCirclePanel key={user.id} /></>
           : route === '' ? <SosDashboard /> : <p>Page unavailable / পাতা পাওয়া যায়নি</p>}
       <LocationSharing />
     </> : <p><a href="#/auth/login">Sign in with a verified account / যাচাইকৃত অ্যাকাউন্টে প্রবেশ করুন</a></p>}

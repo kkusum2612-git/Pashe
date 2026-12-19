@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -188,6 +189,106 @@ class MedicineCareIntegrationTests {
         mvc.perform(get(BASE + "/schedule").param("date", TODAY.plusDays(1).toString()).cookie(patient.cookies()))
             .andExpect(jsonPath("$[0].scheduledAt").value(TODAY.plusDays(1) + "T09:15:00+06:00"))
             .andExpect(jsonPath("$[1].fastingConflict").value(false));
+    }
+
+    @Test
+    void recordsScheduledDosesOnceAndKeepsHistoryPrivate() throws Exception {
+        var patient = account();
+        var other = account();
+        var yesterday = TODAY.minusDays(1);
+        add(patient, payload(null, "Synthetic tracking test", "½+0+1", yesterday, "null", null)
+            .replace("\"durationDays\"", "\"remainingQuantity\":3,\"durationDays\""));
+        var id = db.queryForObject("SELECT id FROM user_medicines WHERE user_id = ?", UUID.class, patient.id());
+        var recordedAt = yesterday.atTime(12, 0).atZone(ZoneId.of("Asia/Dhaka")).toInstant();
+        String morning = dosePayload(UUID.randomUUID(), id, yesterday, "MORNING", "TAKEN", null, recordedAt);
+        String differentEvent = dosePayload(UUID.randomUUID(), id, yesterday, "MORNING", "TAKEN", null, recordedAt);
+
+        recordDose(other, morning).andExpect(status().isNotFound());
+        recordDose(patient, morning).andExpect(status().isOk())
+            .andExpect(jsonPath("$.outcome").value("TAKEN_LATE")).andExpect(jsonPath("$.quantity").value(0.5));
+        recordDose(patient, morning).andExpect(status().isOk());
+        recordDose(patient, differentEvent).andExpect(status().isOk());
+        mvc.perform(get(MEDICINES).cookie(patient.cookies())).andExpect(jsonPath("$[0].remainingQuantity").value(2.5));
+        recordDose(patient, dosePayload(UUID.randomUUID(), id, yesterday, "NIGHT", "SKIPPED", "FORGOT", recordedAt))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.outcome").value("SKIPPED"));
+        mvc.perform(get(MEDICINES).cookie(patient.cookies())).andExpect(jsonPath("$[0].remainingQuantity").value(2.5));
+
+        var history = BASE + "/tracking/doses";
+        mvc.perform(get(history).param("date", yesterday.toString()).cookie(patient.cookies()))
+            .andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get(history).param("date", yesterday.toString()).cookie(other.cookies()))
+            .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void tracksAsNeededDosesAndIdempotentRefills() throws Exception {
+        var patient = account();
+        var body = payload(null, "Synthetic as-needed test", "0+0+1", TODAY.minusDays(1), "null", null)
+            .replace("\"dosePattern\":\"0+0+1\"", "\"dosePattern\":null")
+            .replace("\"asNeeded\":false", "\"asNeeded\":true");
+        add(patient, body);
+        var id = db.queryForObject("SELECT id FROM user_medicines WHERE user_id = ?", UUID.class, patient.id());
+        var refill = """
+            {"eventId":"%s","quantity":2}
+            """.formatted(UUID.randomUUID());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mvc.perform(post(BASE + "/tracking/stock/" + id).cookie(patient.cookies()).with(csrf())
+                    .contentType("application/json").content(refill))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.remainingQuantity").value(2));
+        }
+        for (int dose = 0; dose < 2; dose++) {
+            String event = dosePayload(UUID.randomUUID(), id, null, null, "TAKEN", null, Instant.now());
+            recordDose(patient, event).andExpect(status().isOk());
+            recordDose(patient, event).andExpect(status().isOk());
+        }
+        mvc.perform(get(BASE + "/tracking/stock").cookie(patient.cookies()))
+            .andExpect(jsonPath("$[0].remainingQuantity").value(0))
+            .andExpect(jsonPath("$[0].low").value(true));
+    }
+
+    @Test
+    void delayedStockOutStaysInHistoryWithoutErasingALaterRefill() throws Exception {
+        var patient = account();
+        var zone = ZoneId.of("Asia/Dhaka");
+        var yesterday = LocalDate.now(zone).minusDays(1);
+        add(patient, payload(null, "Synthetic offline stock-out", "1+0+0", yesterday, "null", null));
+        var id = db.queryForObject("SELECT id FROM user_medicines WHERE user_id = ?", UUID.class, patient.id());
+
+        var refill = """
+            {"eventId":"%s","quantity":12}
+            """.formatted(UUID.randomUUID());
+        mvc.perform(post(BASE + "/tracking/stock/" + id).cookie(patient.cookies()).with(csrf())
+                .contentType("application/json").content(refill))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.remainingQuantity").value(12));
+
+        var offlineTime = yesterday.atTime(12, 0).atZone(zone).toInstant();
+        var delayed = dosePayload(UUID.randomUUID(), id, yesterday, "MORNING", "SKIPPED", "RAN_OUT", offlineTime);
+        recordDose(patient, delayed).andExpect(status().isOk()).andExpect(jsonPath("$.skipReason").value("RAN_OUT"));
+        recordDose(patient, delayed).andExpect(status().isOk());
+        mvc.perform(get(BASE + "/tracking/doses").cookie(patient.cookies()).param("date", yesterday.toString()))
+            .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].skipReason").value("RAN_OUT"));
+        mvc.perform(get(MEDICINES).cookie(patient.cookies())).andExpect(jsonPath("$[0].remainingQuantity").value(12));
+
+        var refillTime = db.queryForObject("""
+            SELECT created_at FROM medicine_stock_additions WHERE user_medicine_id = ?
+            """, java.time.OffsetDateTime.class, id).toInstant();
+        var laterTime = refillTime.plusSeconds(1);
+        var laterDate = laterTime.atZone(zone).toLocalDate();
+        recordDose(patient, dosePayload(UUID.randomUUID(), id, laterDate, "MORNING", "SKIPPED", "RAN_OUT", laterTime))
+            .andExpect(status().isOk());
+        mvc.perform(get(MEDICINES).cookie(patient.cookies())).andExpect(jsonPath("$[0].remainingQuantity").value(0));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions recordDose(Account account, String body) throws Exception {
+        return mvc.perform(post(BASE + "/tracking/doses").cookie(account.cookies()).with(csrf())
+            .contentType("application/json").content(body));
+    }
+
+    private String dosePayload(UUID eventId, UUID medicineId, LocalDate date, String slot, String action,
+                               String reason, Instant time) {
+        return """
+            {"eventId":"%s","medicineId":"%s","scheduleDate":%s,"slot":%s,"action":"%s","skipReason":%s,"recordedAt":"%s"}
+            """.formatted(eventId, medicineId, quote(date), quote(slot), action, quote(reason), time);
     }
 
     private UUID ingredient(String name, UUID drugClass) {

@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { fastingConflictText } from './MedicinePreviewPanel';
+import { DoseActions, MedicineTrackingPanel } from './MedicineTracking';
+import { useMedicineTracking } from './useMedicineTracking';
+import { useMedicineDevice } from './useMedicineDevice';
+import { scheduledId } from './medicineDeviceStore';
+import MedicineReminderPanel from './MedicineReminderPanel';
 
 import {
   getPreferences,
@@ -11,18 +16,25 @@ import {
 import type {
   MedicinePreferences,
   ScheduledDose,
+  UserMedicine,
 } from './types';
 
 interface Props {
+  account?: string;
   offline: boolean;
   revision: number;
   onTimezone: (timezone: string) => void;
+  medicines: UserMedicine[];
+  onStockChanged: () => void;
 }
 
 export default function MedicineSchedulePanel({
+  account,
   offline,
   revision,
   onTimezone,
+  medicines,
+  onStockChanged,
 }: Props) {
 
   const [preferences, setPreferences] =
@@ -32,7 +44,27 @@ export default function MedicineSchedulePanel({
     useState<ScheduledDose[]>([]);
 
   const [date, setDate] = useState('');
+  const [trackingRevision, setTrackingRevision] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [refresh, setRefresh] = useState(0);
+  const refreshTracking = useCallback(() => {
+    setTrackingRevision(previous => previous + 1);
+    onStockChanged();
+  }, [onStockChanged]);
+  const device = useMedicineDevice(account, offline, revision + trackingRevision + refresh, refreshTracking);
+  const timezone = preferences?.timezone || device.plan?.timezone || 'Asia/Dhaka';
+  const today = new Date(now).toLocaleDateString('sv-SE', { timeZone: timezone });
+  const trackingDate = date || today;
+  const tracking = useMedicineTracking(trackingDate, offline, revision + trackingRevision);
+  const activeSchedule = offline && device.plan
+    ? device.plan.doses.filter(dose => dose.scheduleDate === trackingDate)
+    : schedule;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const [busy, setBusy] = useState(false);
   const [ramadanEnabled, setRamadanEnabled] = useState(false);
 
@@ -68,7 +100,7 @@ export default function MedicineSchedulePanel({
 
     let active = true;
 
-    getSchedule(date || undefined)
+    getSchedule(trackingDate)
       .then(data => {
         if (active) setSchedule(data);
       })
@@ -81,7 +113,7 @@ export default function MedicineSchedulePanel({
     return () => {
       active = false;
     };
-  }, [offline, date, revision, refresh]);
+  }, [offline, trackingDate, revision, refresh]);
 
   async function handleSave(
     event: FormEvent<HTMLFormElement>
@@ -243,8 +275,22 @@ export default function MedicineSchedulePanel({
         )}
       </section>
 
+      {account && <MedicineReminderPanel account={account} now={now} plan={device.plan}
+        queued={device.queued} syncedDoses={device.syncedDoses} submit={device.submit} onSaved={refreshTracking} />}
+      {device.queued.length > 0 && <section className="medicine-panel">
+        <h2>Dose sync</h2>
+        <p role="status">{device.queued.filter(item => !item.rejected).length} waiting to sync</p>
+        {device.queued.filter(item => item.rejected).map(item => (
+          <p role="alert" key={item.record.eventId}>
+            A dose entry could not be synced. Check the schedule and dose history.
+            <button type="button" onClick={() => device.dismiss(item.record.eventId)}>Dismiss this entry</button>
+          </p>
+        ))}
+      </section>}
+
       <section className="medicine-panel">
         <h2>Daily medicine schedule</h2>
+        {tracking.error && <p role="alert" className="auth-alert">Unable to load dose history or refill status.</p>}
 
         <label className="auth-field">
           Schedule date (blank means today)
@@ -252,11 +298,11 @@ export default function MedicineSchedulePanel({
             type="date"
             value={date}
             onChange={event => setDate(event.target.value)}
-            disabled={offline}
+            disabled={offline && !device.plan}
           />
         </label>
 
-        {!offline && schedule.length === 0 && (
+        {!offline && activeSchedule.length === 0 && (
           <p>No scheduled doses for this date.</p>
         )}
 
@@ -264,7 +310,7 @@ export default function MedicineSchedulePanel({
           <p>Offline — schedule may not be up to date.</p>
         )}
 
-        {schedule.map(dose => (
+        {activeSchedule.map(dose => (
           <article
             className="medicine-item"
             key={dose.doseId}
@@ -283,9 +329,18 @@ export default function MedicineSchedulePanel({
             {dose.critical && (
               <p>Critical medicine</p>
             )}
+            <DoseActions dose={dose} disabled={offline ? !account : tracking.logs === null}
+              available={Boolean(dose.scheduledAt && Date.parse(dose.scheduledAt) <= now)}
+              pending={device.queued.some(item => !item.rejected && scheduledId(item.record) === dose.doseId)}
+              log={(tracking.logs ?? []).concat(device.syncedDoses).find(log => log.date === dose.scheduleDate
+                && log.medicineId === dose.userMedicineId && log.slot === dose.slot)}
+              submit={account ? device.submit : undefined} onSaved={refreshTracking} />
           </article>
         ))}
       </section>
+      <MedicineTrackingPanel medicines={medicines} stocks={tracking.stocks} logs={tracking.logs}
+        timezone={timezone} today={today} offline={offline} submit={account ? device.submit : undefined}
+        onSaved={refreshTracking} />
     </>
   );
 }

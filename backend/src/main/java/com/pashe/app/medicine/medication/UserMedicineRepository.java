@@ -57,6 +57,12 @@ public class UserMedicineRepository {
         ).stream().findFirst();
     }
 
+    public Optional<UserMedicine> lockById(UUID userId, UUID id) {
+        return db.query(SELECT_MEDICINES + """
+            WHERE um.user_id = ? AND um.id = ? FOR UPDATE OF um
+            """, (rs, rowNum) -> mapRow(rs), userId, id).stream().findFirst();
+    }
+
     public void insert(
             UUID id,
             UUID userId,
