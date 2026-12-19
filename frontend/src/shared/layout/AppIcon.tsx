@@ -14,7 +14,18 @@ export default function AppIcon({ name, size = 20 }: {
     case 'guardian':
       content = <>
         <path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7l-9-4Z" />
-        <path d="M12 8v8M8 12h8" />
+        <path d="M12 8v4m0 4h.01" />
+      </>;
+      break;
+    case 'medicine':
+      content = <>
+        <path d="M6 18a5 5 0 0 1 0-7l5-5a5 5 0 0 1 7 7l-5 5a5 5 0 0 1-7 0Z" />
+        <path d="m9 9 6 6" />
+      </>;
+      break;
+    case 'refresh':
+      content = <>
+        <path d="M20 11a8 8 0 1 0-2 6m2-6V5m0 6h-6" />
       </>;
       break;
     case 'dashboard':

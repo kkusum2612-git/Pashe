@@ -465,7 +465,7 @@ export default function AuthApp({ route }: { route: string }) {
         offline={offline}
       >
         <section
-          className={`auth-card app-content-card${page === 'profile' || page === 'dashboard' || bloodCenterPage || page === 'verified-ambulances' || page === 'medicine' || page === 'health-passport' || !!rolePages[page] ? ' app-content-card-wide' : ''}`}
+          className={`auth-card app-content-card${page === 'profile' ? ' app-content-card-profile' : ''}`}
         >
           <h1 id="page-title">{t(...titles[page])}</h1>
           {feedback}

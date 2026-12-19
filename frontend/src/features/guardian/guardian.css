@@ -20,3 +20,11 @@
 .g-countdown { text-align: center; background: #fff; border: 2px solid #be123c; border-radius: 20px; padding: 32px; }
 .g-countdown strong { display: block; font-size: 80px; color: #be123c; margin: 20px; }
 .g-map { height: 300px; border: 1px solid #e2e8f0; border-radius: 12px; z-index: 0; }
+
+/* Shared shell for signed-in users; public fallback remains unchanged. */
+.guardian-workspace { max-width: 72rem; margin: 0; padding: 0; min-width: 0; }
+.guardian-workspace .g-actions { margin: 0 0 14px; justify-content: flex-start; flex-wrap: nowrap; }
+.guardian-workspace h1 { font-size: clamp(23px, 2vw, 28px); margin: 12px 0; }
+.guardian-workspace h2 { font-size: 20px; }
+.guardian-workspace form, .guardian-workspace .g-card { padding: 14px; border-radius: 8px; margin: 12px 0; }
+.guardian-workspace label { margin: 12px 0; }

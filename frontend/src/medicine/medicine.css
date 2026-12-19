@@ -1,22 +1,22 @@
 .medicine-care {
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
 
 .medicine-panel,
 .medicine-item {
-  padding: 20px;
+  padding: 14px;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .medicine-item {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .medicine-fields {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -84,3 +84,9 @@
     gap: 0;
   }
 }
+.app-shell .medicine-panel { background: white; min-width: 0; }
+.app-shell .medicine-item { background: #f8fafc; min-width: 0; }
+.app-shell .medicine-care > p { margin: 0; }
+.app-shell .medicine-panel h2 { margin: 0 0 10px; }
+.app-shell .medicine-panel .auth-field { margin: 12px 0; }
+.app-shell .medicine-actions button, .app-shell .medicine-picker button, .app-shell .medicine-item button { min-height: 44px; }

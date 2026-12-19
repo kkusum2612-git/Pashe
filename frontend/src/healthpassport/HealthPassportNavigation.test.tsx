@@ -28,13 +28,16 @@ describe('Health Passport navigation', () => {
       const sidebar = container.querySelector<HTMLElement>('.app-sidebar')!;
       const link = within(sidebar).getByRole('link', { name: label });
       expect(link.classList.contains('app-passport-access')).toBe(true);
-      expect(link.closest('nav')).toBeNull();
+      expect(link.closest('nav')?.getAttribute('aria-label')).toBe(bn ? 'জরুরি ও দ্রুত সেবা' : 'Quick services');
       expect(link.querySelector('svg rect')).toBeTruthy();
       expect(link.getAttribute('href')).toBe('#/auth/health-passport');
       expect(link.getAttribute('aria-current')).toBe('page');
       expect(container.querySelector('.app-breadcrumb strong')?.textContent?.trim()).toBe(label);
-      const drawerLink = container.querySelector('.app-drawer a[href="#/auth/health-passport"]');
-      expect(drawerLink?.textContent?.trim()).toBe(label);
+      const mobileLink = container.querySelector('.app-mobile-nav a[href="#/auth/health-passport"]');
+      expect(mobileLink?.getAttribute('aria-label')).toBe(label);
+      expect(mobileLink?.getAttribute('aria-current')).toBe('page');
+      expect(mobileLink?.classList.contains('app-passport-access')).toBe(true);
+      expect(mobileLink?.querySelector('svg rect')).toBeTruthy();
     },
   );
 });
