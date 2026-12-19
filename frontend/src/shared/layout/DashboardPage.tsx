@@ -1,11 +1,19 @@
 import type { User } from '../../auth/api';
-import { getNavigation } from './navigation';
+import { getWorkspaceNavigation, isQuickAccess } from './navigation';
 import AppIcon from './AppIcon';
 
 const descriptions: Record<string, [string, string]> = {
   guardian: [
     'Open SOS and manage your care circle.',
     'SOS, কেয়ার সার্কেল পরিচালনা করুন।'
+  ],
+  'health-passport': [
+    'Access your emergency QR and medical information.',
+    'জরুরি কিউআর ও স্বাস্থ্য তথ্য দেখুন।'
+  ],
+  medicine: [
+    'Manage medicines and daily schedules.',
+    'ওষুধ ও দৈনিক সময়সূচি পরিচালনা করুন।'
   ],
   donor: [
     'Request blood, respond to donation alerts and view donation history.',
@@ -43,60 +51,31 @@ export default function DashboardPage({ user, bn }: {
 }) {
   const t = (en: string, bangla: string) => bn ? bangla : en;
 
-  const items = getNavigation(user)
-    .filter(item => item.page !== 'dashboard');
-  const passport = items.find(item => item.page === 'health-passport');
+  const items = getWorkspaceNavigation(user).filter(item => item.page !== 'dashboard');
 
-  return (
-    <>
-      <div className="app-welcome">
-        <h2>
-          {t('Welcome', 'স্বাগতম')}, {user.fullName}
-        </h2>
-
-        <p>
-          {t(
-            'Access your healthcare services from one place.',
-            'এক জায়গা থেকে আপনার স্বাস্থ্যসেবা ব্যবহার করুন।'
-          )}
-        </p>
-      </div>
-
-      {passport && <a href="#/auth/health-passport" className="app-dashboard-passport">
-        <AppIcon name="health-passport" size={28} />
-        <span><strong>{bn ? passport.bn : passport.en}</strong>
-          <small>{t('Emergency QR access', 'জরুরি কিউআর অ্যাক্সেস')}</small></span>
-        <AppIcon name="arrow" />
-      </a>}
-
-      <h2 className="app-dashboard-heading">
-        {t('Your services', 'আপনার সেবাসমূহ')}
-      </h2>
-
-      <div className="app-dashboard-grid">
-        {items.filter(item => item.page !== 'health-passport').map(item => (
-          <a
-            key={item.page}
-            href={item.href ?? `#/auth/${item.page}`}
-            className="app-service-card"
-          >
-            <span className="app-service-icon">
-              <AppIcon name={item.page} size={24} />
-            </span>
-
+  function services(quick: boolean) {
+    return <div className="app-dashboard-grid">
+      {items.filter(item => isQuickAccess(item.page) === quick).map(item => (
+        <a key={item.page} href={item.href ?? `#/auth/${item.page}`}
+          className={`app-service-card${item.page === 'guardian' || item.page === 'health-passport' ? ' app-emergency-card' : ''}`}>
+          <span className="app-service-icon"><AppIcon name={item.page} size={24} /></span>
+          <div className="app-service-copy">
             <strong>{bn ? item.bn : item.en}</strong>
+            <p>{descriptions[item.page]?.[bn ? 1 : 0]}</p>
+          </div>
+          <span className="app-service-arrow"><AppIcon name="arrow" size={18} /></span>
+        </a>
+      ))}
+    </div>;
+  }
 
-            <p>
-              {descriptions[item.page]?.[bn ? 1 : 0] ??
-                t('Open this service.', 'সেবাটি ব্যবহার করুন।')}
-            </p>
-
-            <span className="app-service-arrow">
-              <AppIcon name="arrow" size={18} />
-            </span>
-          </a>
-        ))}
-      </div>
-    </>
-  );
+  return <>
+    <div className="app-welcome">
+      <h2>{t('Welcome', 'স্বাগতম')}, {user.fullName}</h2>
+    </div>
+    <h2 className="app-dashboard-heading">{t('Quick access', 'দ্রুত সেবা')}</h2>
+    {services(true)}
+    <h2 className="app-dashboard-heading">{t('Your account and services', 'আপনার অ্যাকাউন্ট ও সেবাসমূহ')}</h2>
+    {services(false)}
+  </>;
 }

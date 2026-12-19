@@ -70,6 +70,9 @@ describe('request workspace navigation', () => {
     expect(screen.queryByText('Active Hospital')).toBeNull();
     expect(screen.getByText('Expired Hospital')).toBeTruthy();
     expect(screen.getByText('Fulfilled Hospital')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Past blood requests' })).toBeTruthy();
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    expect(screen.getByText('2 / 2')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'New request' }));
     expect(screen.queryByText('Expired Hospital')).toBeNull();
     fireEvent.change(screen.getByLabelText('Hospital name'), { target: { value: 'Draft Hospital' } });

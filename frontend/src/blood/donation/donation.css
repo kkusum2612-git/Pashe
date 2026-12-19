@@ -6,4 +6,12 @@
 .blood-donation-button { border: 1px solid #1d4ed8; border-radius: 8px; color: #1d4ed8; background: white; font: inherit; font-weight: 600; min-height: 44px; padding: .5rem .8rem; cursor: pointer; justify-self: start; }
 .blood-donation-button:disabled { opacity: .55; cursor: not-allowed; }
 .blood-donation-box input:focus-visible, .blood-donation-button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.blood-donation-history { display: grid; gap: .65rem; max-width: 54rem; }
+.blood-donation-history { display: grid; gap: .65rem; max-width: none; }
+
+.blood-donation-history > h2 { margin: 0; }
+.blood-donation-history > .blood-donation-box { background: #fff; border-radius: 8px; margin-top: 0; padding: 12px; }
+.blood-donation-history article .auth-success { width: fit-content; margin: 0; padding: 4px 8px; }
+@media (min-width: 1200px) {
+  .blood-donation-history article { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto auto; align-items: center; }
+  .blood-donation-history article h3 { font-size: 15px; overflow-wrap: anywhere; }
+}

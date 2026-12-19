@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { User } from '../../auth/api';
-import { getNavigation } from './navigation';
+import { getWorkspaceNavigation, isQuickAccess, quickAccessLabels } from './navigation';
+import type { NavigationItem } from './navigation';
 import AppIcon from './AppIcon';
 import './app-layout.css';
 
@@ -17,102 +18,75 @@ interface AppLayoutProps {
 }
 
 export default function AppLayout({
-  user,
-  activePage,
-  bn,
-  onToggleLanguage,
-  onSignOut,
-  busy = false,
-  offline = false,
-  children,
+  user, activePage, bn, onToggleLanguage, onSignOut, busy = false, offline = false, children,
 }: AppLayoutProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const accountMenuRef = useRef<HTMLDetailsElement>(null);
-
   const t = (en: string, bangla: string) => bn ? bangla : en;
-
-  // Keep the existing donor navigation key/icon for compatibility with shared navigation.
-  // Both legacy blood routes and the new workspace use the same sidebar item.
   const selectedPage = activePage === 'blood-center' || activePage === 'blood-requests' ? 'donor' : activePage;
-  const items = getNavigation(user)
-    .filter((item): boolean => item.page !== 'blood-requests')
-    .map(item => item.page === 'donor'
-      ? { ...item, en: 'Blood Center', bn: 'ব্লাড সেন্টার', href: '#/auth/blood-center' }
-      : item);
-  const passport = items.find(item => item.page === 'health-passport');
+  const items = getWorkspaceNavigation(user);
+  const quickItems = items.filter(item => isQuickAccess(item.page));
+  const generalItems = items.filter(item => !isQuickAccess(item.page));
   const activeItem = items.find(item => item.page === selectedPage);
   const initial = user.fullName.trim().slice(0, 1).toUpperCase();
-
-  function openMenu() {
-    const drawer = drawerRef.current;
-
-    if (drawer && !drawer.open) {
-      drawer.showModal();
-      setMenuOpen(true);
-    }
-  }
-
-  function closeMenu() {
-    if (drawerRef.current?.open) {
-      drawerRef.current.close();
-    }
-
-    setMenuOpen(false);
-  }
 
   function closeAccountMenu() {
     accountMenuRef.current?.removeAttribute('open');
   }
 
+  function openDrawer() {
+    closeAccountMenu();
+    const drawer = drawerRef.current;
+    if (drawer && !drawer.open) {
+      drawer.showModal();
+      setDrawerOpen(true);
+    }
+  }
+
+  function closeDrawer() {
+    if (drawerRef.current?.open) {
+      drawerRef.current.close();
+      setDrawerOpen(false);
+    }
+  }
+
+  function closeNavigationMenus() {
+    closeDrawer();
+    closeAccountMenu();
+  }
+
   useEffect(() => {
     if (drawerRef.current?.open) drawerRef.current.close();
-
     accountMenuRef.current?.removeAttribute('open');
   }, [activePage]);
 
   useEffect(() => {
     if (!window.matchMedia) return;
-
-    const query = window.matchMedia('(min-width: 1024px)');
-
+    const desktop = window.matchMedia('(min-width: 1024px)');
     function handleResize() {
-      if (query.matches && drawerRef.current?.open) {
-        drawerRef.current.close();
-      }
+      if (desktop.matches && drawerRef.current?.open) drawerRef.current.close();
     }
-
-    query.addEventListener('change', handleResize);
-
-    return () => query.removeEventListener('change', handleResize);
+    desktop.addEventListener('change', handleResize);
+    return () => desktop.removeEventListener('change', handleResize);
   }, []);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
       const menu = accountMenuRef.current;
-
-      if (
-        menu?.open &&
-        event.target instanceof Node &&
-        !menu.contains(event.target)
-      ) {
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
         menu.removeAttribute('open');
       }
     }
-
     function handleEscape(event: KeyboardEvent) {
       const menu = accountMenuRef.current;
-
       if (event.key === 'Escape' && menu?.open) {
         menu.removeAttribute('open');
         menu.querySelector('summary')?.focus();
       }
     }
-
     document.addEventListener('click', handleOutsideClick);
     document.addEventListener('keydown', handleEscape);
-
     return () => {
       document.removeEventListener('click', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
@@ -120,205 +94,135 @@ export default function AppLayout({
   }, []);
 
   function brand() {
-    return (
-      <a
-        className="app-brand"
-        href="#/auth/dashboard"
-        onClick={closeMenu}
-      >
-        <span className="app-brand-mark">
-          <AppIcon name="plus" size={22} />
-        </span>
-
-        <span>{t('Pashe', 'পাশে')}</span>
-      </a>
-    );
+    return <a className="app-brand" href="#/auth/dashboard" aria-label={t('Pashe dashboard', 'পাশে ড্যাশবোর্ড')}
+      onClick={closeNavigationMenus}>
+      <span className="app-brand-mark"><AppIcon name="plus" size={22} /></span>
+      <span>{t('Pashe', 'পাশে')}</span>
+    </a>;
   }
 
-  function navigation() {
-    return (
-      <>
-        <div className="app-navigation">
-          {passport && <div className="app-passport-shortcut">
-            <a href="#/auth/health-passport"
-              className={`app-nav-link app-passport-access${selectedPage === passport.page ? ' app-nav-active' : ''}`}
-              aria-current={selectedPage === passport.page ? 'page' : undefined}
-              onClick={closeMenu}>
-              <AppIcon name="health-passport" size={22} />
-              <span>{bn ? passport.bn : passport.en}</span>
-            </a>
-          </div>}
-          <p className="app-nav-heading">
-            {t('WORKSPACE', 'কর্মক্ষেত্র')}
-          </p>
+  function emergencyClass(page: string) {
+    return page === 'guardian' ? ' app-sos-access' : page === 'health-passport' ? ' app-passport-access' : '';
+  }
 
+  function navLink(item: NavigationItem, mobile = false) {
+    const active = selectedPage === item.page;
+    const label = t(item.en, item.bn);
+    return <a key={item.page}
+      href={item.href ?? `#/auth/${item.page}`}
+      className={`app-nav-link${emergencyClass(item.page)}${active ? ' app-nav-active' : ''}`}
+      aria-label={label}
+      aria-current={active ? 'page' : undefined}
+      onClick={closeNavigationMenus}>
+      <span className="app-nav-icon"><AppIcon name={item.page} size={mobile ? 23 : 20} /></span>
+      <span>{mobile ? quickAccessLabels[item.page][bn ? 1 : 0] : label}</span>
+    </a>;
+  }
+
+  function signOut() {
+    closeNavigationMenus();
+    onSignOut();
+  }
+
+  // Share the full, role-filtered navigation between the desktop and drawer.
+  function workspaceNavigation() {
+    return <>
+        <div className="app-navigation">
+          <nav aria-label={t('Quick services', 'জরুরি ও দ্রুত সেবা')}>
+            {quickItems.map(item => navLink(item))}
+          </nav>
+          <p className="app-nav-heading">{t('WORKSPACE', 'কর্মক্ষেত্র')}</p>
           <nav aria-label={t('Main navigation', 'প্রধান নেভিগেশন')}>
-            {items.filter(item => item.page !== 'health-passport').map(item => (
-              <a
-                key={item.page}
-                href={item.href ?? `#/auth/${item.page}`}
-                className={`app-nav-link${
-                  selectedPage === item.page ? ' app-nav-active' : ''
-                }`}
-                aria-current={
-                  selectedPage === item.page ? 'page' : undefined
-                }
-                onClick={closeMenu}
-              >
-                <AppIcon name={item.page === 'blood-requests' ? 'donor' : item.page} />
-                <span>{bn ? item.bn : item.en}</span>
-              </a>
-            ))}
+            {generalItems.map(item => navLink(item))}
           </nav>
         </div>
-
         <div className="app-sidebar-bottom">
-          <button
-            className="app-sign-out"
-            disabled={busy || offline}
-            onClick={() => {
-              closeMenu();
-              onSignOut();
-            }}
-          >
-            <AppIcon name="logout" />
-            {t('Sign out', 'বের হন')}
+          <button className="app-sign-out" disabled={busy || offline} onClick={signOut}>
+            <AppIcon name="logout" />{t('Sign out', 'বের হন')}
           </button>
         </div>
-      </>
-    );
+    </>;
   }
 
   return (
     <div className="auth-shell app-shell" lang={bn ? 'bn' : 'en'}>
       <aside className="app-sidebar">
-        <div className="app-sidebar-brand">
-          {brand()}
-        </div>
-
-        {navigation()}
+        <div className="app-sidebar-brand">{brand()}</div>
+        {workspaceNavigation()}
       </aside>
 
       <div className="app-workspace">
         <header className="app-header">
           <div className="app-header-left">
             <div className="app-mobile-brand">
-              <button
-                type="button"
-                className="app-icon-button app-menu-button"
+              <button type="button" className="app-drawer-button"
                 aria-label={t('Open navigation', 'মেনু খুলুন')}
-                aria-expanded={menuOpen}
-                aria-controls="app-mobile-drawer"
-                onClick={openMenu}
-              >
-                <AppIcon name="menu" size={22} />
+                aria-expanded={drawerOpen} aria-controls="app-mobile-drawer" aria-haspopup="dialog"
+                onClick={openDrawer}>
+                <AppIcon name="menu" size={24} />
               </button>
-
               {brand()}
             </div>
-
             <div className="app-breadcrumb">
               <span>{t('Workspace', 'কর্মক্ষেত্র')}</span>
               <span aria-hidden="true">/</span>
-              <strong>
-                {activeItem
-                  ? bn ? activeItem.bn : activeItem.en
-                  : t('Account', 'অ্যাকাউন্ট')}
-              </strong>
+              <strong>{activeItem ? t(activeItem.en, activeItem.bn) : t('Account', 'অ্যাকাউন্ট')}</strong>
             </div>
           </div>
-
           <div className="app-header-actions">
-            <button
-              className="app-language-button"
-              type="button"
-              onClick={onToggleLanguage}
-            >
+            <button className="app-language-button app-desktop-language" type="button" onClick={onToggleLanguage}>
               <AppIcon name="language" size={18} />
               <span>{bn ? 'English' : 'বাংলা'}</span>
             </button>
-
             <details className="app-account-menu" ref={accountMenuRef}>
               <summary aria-label={t('Account menu', 'অ্যাকাউন্ট মেনু')}>
-                <span className="app-profile-avatar">
-                  {initial}
-                </span>
-
-                <span className="app-account-name">
-                  {user.fullName}
-                </span>
-
+                <span className="app-profile-avatar">{initial}</span>
+                <span className="app-account-name">{user.fullName}</span>
                 <AppIcon name="chevron" size={16} />
               </summary>
-
               <div className="app-account-dropdown">
                 <div className="app-account-info">
-                  <strong>{user.fullName}</strong>
-                  <span>{user.email}</span>
+                  <strong>{user.fullName}</strong><span>{user.email}</span>
                 </div>
-
-                <a
-                  href="#/auth/profile"
-                  onClick={closeAccountMenu}
-                >
-                  <AppIcon name="profile" size={18} />
-                  {t('My profile', 'আমার প্রোফাইল')}
-                </a>
-
-                <button
-                  disabled={busy || offline}
-                  onClick={() => {
-                    closeAccountMenu();
-                    onSignOut();
-                  }}
-                >
-                  <AppIcon name="logout" size={18} />
-                  {t('Sign out', 'বের হন')}
+                {generalItems.filter(item => item.page === 'profile').map(item => (
+                  <a key={item.page} href={item.href ?? `#/auth/${item.page}`} onClick={closeAccountMenu}>
+                    <AppIcon name={item.page} size={18} />{t(item.en, item.bn)}
+                  </a>
+                ))}
+                <button className="app-mobile-language" type="button" onClick={() => { closeAccountMenu(); onToggleLanguage(); }}>
+                  <AppIcon name="language" size={18} />{bn ? 'English' : 'বাংলা'}
+                </button>
+                <button disabled={busy || offline} onClick={signOut}>
+                  <AppIcon name="logout" size={18} />{t('Sign out', 'বের হন')}
                 </button>
               </div>
             </details>
           </div>
         </header>
-
         <main className="app-main">
-          <div className="app-content">
-            {children}
-          </div>
+          <div className="app-content">{children}</div>
         </main>
-
-        <footer className="app-footer">
-          {t(
-            'Pashe · Care, when it matters.',
-            'পাশে · প্রয়োজনের সময় যত্ন।'
-          )}
-        </footer>
       </div>
 
-      <dialog
-        ref={drawerRef}
-        id="app-mobile-drawer"
-        className="app-drawer"
+      {quickItems.length > 0 && <nav className="app-mobile-nav" aria-label={t('Quick access', 'দ্রুত সেবা')}>
+        {quickItems.map(item => navLink(item, true))}
+      </nav>}
+
+      <dialog ref={drawerRef} id="app-mobile-drawer" className="app-drawer"
         aria-label={t('Navigation menu', 'নেভিগেশন মেনু')}
-        onClose={() => setMenuOpen(false)}
-        onClick={event => {
-          if (event.target === event.currentTarget) closeMenu();
-        }}
-      >
+        onClose={() => setDrawerOpen(false)}
+        onCancel={event => { event.preventDefault(); closeDrawer(); }}
+        onClick={event => { if (event.target === event.currentTarget) closeDrawer(); }}>
         <div className="app-drawer-content">
           <div className="app-drawer-header">
             {brand()}
-
-            <button
-              type="button"
-              className="app-icon-button"
+            <button type="button" className="app-drawer-button"
               aria-label={t('Close navigation', 'মেনু বন্ধ করুন')}
-              onClick={closeMenu}
-            >
-              <AppIcon name="close" />
+              onClick={closeDrawer}>
+              <AppIcon name="close" size={22} />
             </button>
           </div>
-
-          {navigation()}
+          {workspaceNavigation()}
         </div>
       </dialog>
     </div>
