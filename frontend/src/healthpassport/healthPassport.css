@@ -33,3 +33,19 @@
 .hp-panel.app-profile-section { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; }
 .hp-panel .hp-card h3 { font-size: 1.1rem; }
 .hp-panel .hp-card .donor-form { min-width: 0; }
+
+/* Owner workspace only: put emergency access before the medical summary. */
+.app-shell .hp-panel { max-width: 74rem; }
+.app-shell .hp-panel.app-profile-section { max-width: none; }
+.app-shell .hp-card { padding: 14px; border-radius: 8px; }
+.app-shell .hp-stack { gap: 12px; }
+.app-shell .hp-details { gap: 8px; }
+.app-shell .hp-details > div { padding-bottom: 8px; }
+.app-shell .hp-panel .hp-qr { padding-top: 10px; }
+.app-shell .hp-panel .hp-qr img { justify-self: center; }
+@media (min-width: 1200px) {
+  .hp-access-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .hp-access-grid > p { grid-column: 1 / -1; }
+}
+
+.app-shell .hp-access-grid .hp-card h2 { font-size: 17px; margin: 0; }

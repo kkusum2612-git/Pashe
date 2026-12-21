@@ -14,7 +14,18 @@ export default function AppIcon({ name, size = 20 }: {
     case 'guardian':
       content = <>
         <path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7l-9-4Z" />
-        <path d="M12 8v8M8 12h8" />
+        <path d="M12 8v4m0 4h.01" />
+      </>;
+      break;
+    case 'medicine':
+      content = <>
+        <path d="M6 18a5 5 0 0 1 0-7l5-5a5 5 0 0 1 7 7l-5 5a5 5 0 0 1-7 0Z" />
+        <path d="m9 9 6 6" />
+      </>;
+      break;
+    case 'refresh':
+      content = <>
+        <path d="M20 11a8 8 0 1 0-2 6m2-6V5m0 6h-6" />
       </>;
       break;
     case 'dashboard':
@@ -28,6 +39,10 @@ export default function AppIcon({ name, size = 20 }: {
 
     case 'donor':
       content = <path d="M12 3c-3 4-7 8-7 12a7 7 0 0 0 14 0c0-4-4-8-7-12Z" />;
+      break;
+
+    case 'trip-history':
+      content = <path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3ZM9 8h6M9 12h6" />;
       break;
 
     case 'verified-ambulances':

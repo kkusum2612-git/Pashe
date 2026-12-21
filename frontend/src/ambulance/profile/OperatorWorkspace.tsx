@@ -27,7 +27,7 @@ export default function OperatorWorkspace({
     <div className="am-workspace bk-workspace-shell">
 
       <nav
-        className="bk-workspace-tabs"
+        className="bk-workspace-tabs app-module-tabs"
         aria-label={t(
           'Ambulance workspace sections',
           'অ্যাম্বুলেন্স কর্মক্ষেত্রের বিভাগ'
@@ -36,11 +36,6 @@ export default function OperatorWorkspace({
 
         <button
           type="button"
-          className={
-            section === 'fleet'
-              ? 'bk-tab-active'
-              : ''
-          }
           aria-pressed={section === 'fleet'}
           onClick={() => setSection('fleet')}
         >
@@ -52,11 +47,6 @@ export default function OperatorWorkspace({
 
         <button
           type="button"
-          className={
-            section === 'dispatch'
-              ? 'bk-tab-active'
-              : ''
-          }
           aria-pressed={section === 'dispatch'}
           onClick={() => setSection('dispatch')}
         >

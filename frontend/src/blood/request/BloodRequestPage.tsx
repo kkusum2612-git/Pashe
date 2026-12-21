@@ -1,3 +1,4 @@
+import AppIcon from '../../shared/layout/AppIcon';
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createBloodRequest, getBloodRequests } from './api';
@@ -186,14 +187,12 @@ export default function BloodRequestPage({
       <section className="blood-requests-hero">
         <div>
           <h2>{view === 'list' ? t('My blood requests', 'আমার রক্তের অনুরোধ') : t('Create a blood request', 'নতুন রক্তের অনুরোধ')}</h2>
-          <p>{view === 'list'
-            ? t('Track active requests and review your request history.', 'সক্রিয় অনুরোধের অগ্রগতি ও আগের অনুরোধ দেখুন।')
-            : t('Fill in the details so nearby donors can respond.', 'কাছের রক্তদাতাদের সাড়া দেওয়ার জন্য তথ্য পূরণ করুন।')}</p>
+          {view === 'create' && <p>{t('Fill in the details so nearby donors can respond.', 'কাছের রক্তদাতাদের সাড়া দেওয়ার জন্য তথ্য পূরণ করুন।')}</p>}
         </div>
         <div className="blood-requests-toolbar">
           {view === 'list' ? <>
             <button type="button" className="blood-requests-refresh" disabled={offline} onClick={() => setRefreshKey(value => value + 1)}>
-              {t('Refresh', 'রিফ্রেশ')}
+              <AppIcon name="refresh" size={18} /> <span>{t('Refresh', 'রিফ্রেশ')}</span>
             </button>
             <button type="button" className="blood-requests-new" disabled={offline} onClick={() => { setSaved(false); setSaveFailed(false); setView('create'); }}>
               <span aria-hidden="true">+</span> {t('New request', 'নতুন অনুরোধ')}
@@ -396,10 +395,39 @@ export default function BloodRequestPage({
               <p>{filter === 'active'
                 ? t('Create a blood request to begin tracking donor responses.', 'দাতাদের সাড়া দেখতে নতুন রক্তের অনুরোধ তৈরি করুন।')
                 : t('Fulfilled and expired requests will appear here.', 'সম্পন্ন ও মেয়াদোত্তীর্ণ অনুরোধ এখানে দেখা যাবে।')}</p>
+              {filter === 'active' && pastRequests.length > 0 && <button type="button" className="blood-empty-history" onClick={() => setFilter('past')}>{t('View past requests', 'আগের অনুরোধ দেখুন')}</button>}
             </div>
           )}
 
-          <div className="blood-requests-list">
+          {filter === 'past' && visibleRequests.length > 0 ? (
+            <table role="table" className="blood-history-table" aria-label={t('Past blood requests', 'আগের রক্তের অনুরোধ')}>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">{t('Hospital', 'হাসপাতাল')}</th>
+                  <th role="columnheader" scope="col">{t('Blood group', 'রক্তের গ্রুপ')}</th>
+                  <th role="columnheader" scope="col">{t('Status / urgency', 'অবস্থা / জরুরি অবস্থা')}</th>
+                  <th role="columnheader" scope="col">{t('Accepted donors', 'সম্মত দাতা')}</th>
+                  <th role="columnheader" scope="col">{t('Confirmed / required units', 'নিশ্চিত / প্রয়োজনীয় ইউনিট')}</th>
+                  <th role="columnheader" scope="col">{t('Needed before', 'শেষ সময়')}</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">{visibleRequests.map(item => (
+                <tr role="row" key={item.id}>
+                  <td role="cell"><strong>{item.hospitalName}</strong>{item.hospitalAddress && <p className="blood-request-address-summary">{item.hospitalAddress}</p>}</td>
+                  <td role="cell"><span className="blood-history-mobile-label" aria-hidden="true">{t('Blood group', 'রক্তের গ্রুপ')}</span><span className="blood-request-blood-group">{item.bloodGroup}</span></td>
+                  <td role="cell"><span className="blood-history-mobile-label" aria-hidden="true">{t('Status / urgency', 'অবস্থা / জরুরি অবস্থা')}</span>
+                    <div className="blood-request-badges">
+                      <span className={`blood-request-badge status-${item.status.toLowerCase()}`}>{statusLabel(item.status)}</span>
+                      <span className={`blood-request-badge urgency-${item.urgency.toLowerCase()}`}>{urgencyLabel(item.urgency)}</span>
+                    </div>
+                  </td>
+                  <td role="cell"><span className="blood-history-mobile-label" aria-hidden="true">{t('Accepted donors', 'সম্মত দাতা')}</span>{item.acceptedDonorsCount}</td>
+                  <td role="cell"><span className="blood-history-mobile-label" aria-hidden="true">{t('Confirmed / required units', 'নিশ্চিত / প্রয়োজনীয় ইউনিট')}</span>{item.confirmedUnits} / {item.requiredUnits}</td>
+                  <td role="cell"><span className="blood-history-mobile-label" aria-hidden="true">{t('Needed before', 'শেষ সময়')}</span>{formatDate(item.expiresAt)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          ) : <div className="blood-requests-list">
             {visibleRequests.map(item => (
               <article className="blood-request-card" key={item.id}>
                 <div className="blood-request-card-top">
@@ -480,7 +508,7 @@ export default function BloodRequestPage({
                 )}
               </article>
             ))}
-          </div>
+          </div>}
         </section>}
       </div>
     </div>

@@ -161,6 +161,7 @@ public class SecurityConfig {
                 // Feature 4: Only the token-protected read is public.
                 .requestMatchers(HttpMethod.GET, "/api/v1/ambulance/tracking/live").permitAll()
                 .requestMatchers("/api/v1/ambulance/tracking/**").authenticated()
+                .requestMatchers("/api/v1/ambulance/history/**").authenticated()
 
                 // =========================================
                 // Ambulance Feature 1: Verified directory

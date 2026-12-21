@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { request } from '../../auth/api';
 export interface Membership { id: string; careRecipientId: string; inviteeId: string; recipientName: string; inviteeName: string; relationshipType: string; status: string }
-export default function CareCircle({ userId }: { userId: string }) {
+export default function CareCircle({ userId, remote }: { userId: string; remote?: (membership: Membership) => void }) {
   const [items, setItems] = useState<Membership[]>([]);
   const [incoming, setIncoming] = useState(false);
   const [page, setPage] = useState(0);
@@ -22,7 +22,7 @@ export default function CareCircle({ userId }: { userId: string }) {
     {loading ? <p role="status">Loading / লোড হচ্ছে…</p> : !items.filter(m => incoming ? m.inviteeId === userId : m.careRecipientId === userId).length && <p>No memberships on this page / এই পাতায় সদস্য নেই</p>}
     {items.filter(m => incoming ? m.inviteeId === userId : m.careRecipientId === userId).map(m => <article className="g-card" key={m.id}><h3>{incoming ? m.recipientName : m.inviteeName}</h3><p>{m.relationshipType} · {m.status}</p><div className="g-actions">
       {m.status === 'PENDING' && (incoming ? <><button disabled={busy} onClick={() => void act(m.id, 'accept')}>Accept / গ্রহণ</button><button disabled={busy} onClick={() => void act(m.id, 'decline')}>Decline / প্রত্যাখ্যান</button></> : <button disabled={busy} onClick={() => void act(m.id, 'cancel')}>Cancel invitation / বাতিল</button>)}
-      {m.status === 'ACTIVE' && <><button disabled={busy} onClick={() => { if (window.confirm('Remove this care relationship? / সম্পর্কটি বাতিল করবেন?')) void act(m.id, 'revoke'); }}>Remove / সম্পর্ক বাতিল</button></>}
+      {m.status === 'ACTIVE' && <><button disabled={busy} onClick={() => { if (window.confirm('Remove this care relationship? / সম্পর্কটি বাতিল করবেন?')) void act(m.id, 'revoke'); }}>Remove / সম্পর্ক বাতিল</button>{incoming && m.relationshipType === 'GUARDIAN' && remote && <button onClick={() => remote(m)}>SOS for member / সদস্যের জন্য SOS</button>}</>}
     </div></article>)}
     <div className="g-actions"><button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous / পূর্ববর্তী</button><span>Page {page + 1}</span><button disabled={items.length < 50} onClick={() => setPage(page + 1)}>Next / পরবর্তী</button></div>
   </section>;

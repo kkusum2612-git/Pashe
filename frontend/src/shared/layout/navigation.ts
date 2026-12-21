@@ -52,6 +52,11 @@ export const navigationItems: NavigationItem[] = [
     bn: 'অ্যাম্বুলেন্স খুঁজুন',
   },
   {
+    page: 'trip-history',
+    en: 'Trip History & Reviews',
+    bn: 'ট্রিপের ইতিহাস ও রিভিউ',
+  },
+  {
     page: 'ambulance',
     en: 'Ambulance Workspace',
     bn: 'অ্যাম্বুলেন্স কর্মক্ষেত্র',
@@ -82,4 +87,31 @@ export function getNavigation(user: User): NavigationItem[] {
   return navigationItems.filter(
     item => !item.role || user.roles.includes(item.role)
   );
+}
+
+// One canonical order and route for both desktop and mobile.
+export const quickAccessPages = [
+  'guardian', 'health-passport', 'verified-ambulances', 'donor', 'medicine',
+] as const;
+
+export const quickAccessLabels: Record<string, [string, string]> = {
+  guardian: ['SOS', 'SOS'],
+  'health-passport': ['Passport', 'পাসপোর্ট'],
+  'verified-ambulances': ['Ambulance', 'অ্যাম্বুলেন্স'],
+  donor: ['Blood', 'রক্ত'],
+  medicine: ['Medicine', 'ওষুধ'],
+};
+
+export function getWorkspaceNavigation(user: User): NavigationItem[] {
+  const items = getNavigation(user)
+    .filter(item => item.page !== 'blood-requests')
+    .map(item => item.page === 'donor'
+      ? { ...item, en: 'Blood Center', bn: 'ব্লাড সেন্টার', href: '#/auth/blood-center' }
+      : item);
+  const quick = quickAccessPages.flatMap(page => items.filter(item => item.page === page));
+  return [...quick, ...items.filter(item => !quick.some(entry => entry.page === item.page))];
+}
+
+export function isQuickAccess(page: string): boolean {
+  return quickAccessPages.some(entry => entry === page);
 }
