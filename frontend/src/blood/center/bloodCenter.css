@@ -1,0 +1,25 @@
+.blood-center { display: grid; gap: 12px; width: 100%; min-width: 0; }
+.blood-center-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; }
+.blood-center-intro { margin: 0; color: #64748b; line-height: 1.5; }
+.blood-center-profile-link { width: fit-content; color: #1d4ed8; font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.blood-center-nav svg { flex-shrink: 0; }
+.blood-tab-short { display: none; }
+.blood-center-alert-count { min-width: 1.25rem; padding: .1rem .3rem; border-radius: 1rem; background: #dbeafe; color: #1d4ed8; font-size: .75rem; text-align: center; }
+.blood-center-panel { min-width: 0; }
+.blood-center-panel[hidden] { display: none !important; }
+.blood-center-alerts .blood-alert-inbox { margin-bottom: 0; background: #fff; }
+.blood-center-alerts .blood-alert-header h3 { font-size: 1.1rem; }
+.blood-center-alerts .blood-alert-card { background: #f8fafc; }
+@media (max-width: 600px) {
+  .blood-center { gap: 9px; }
+  .blood-center-heading { gap: 0; }
+  .blood-center-intro { display: none; }
+  .blood-center .blood-center-nav { gap: 0; }
+  .blood-center .blood-center-nav button { flex: 1 1 0; padding-inline: 3px; min-width: 0; gap: 4px; }
+  .blood-center-nav svg { width: 16px; height: 16px; }
+  .blood-tab-full { display: none; }
+  .blood-tab-short { display: inline; }
+}
+@media (max-width: 360px) {
+  .blood-center-nav svg { display: none; }
+}

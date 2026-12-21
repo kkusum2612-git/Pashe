@@ -1,0 +1,333 @@
+
+.bk-patient-layout {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.bk-location-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.bk-confirmation {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.bk-equipment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.bk-equipment-row label,
+.bk-booking-picker label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bk-equipment-row input,
+.bk-booking-picker select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.bk-equipment-row input:focus,
+.bk-booking-picker select:focus {
+  outline: 2px solid #15803d;
+  outline-offset: 2px;
+}
+
+.bk-fare-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(22, 163, 74, 0.28);
+  border-radius: 12px;
+  background: rgba(22, 163, 74, 0.07);
+}
+
+.bk-fare-summary strong {
+  font-size: 1.6rem;
+  color: #15803d;
+}
+
+.bk-confirm-button {
+  width: 100%;
+}
+
+.bk-patient-workspace {
+  display: grid;
+  gap: 16px;
+}
+
+.bk-booking-picker {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.bk-progress {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bk-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.bk-searching {
+  padding: 24px 16px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(22, 163, 74, 0.05);
+}
+
+.bk-status.bk-searching {
+  padding: 6px 10px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bk-assigned,
+.bk-arrived,
+.bk-in_progress {
+  color: #1e40af;
+  background: #dbeafe;
+}
+
+.bk-completed {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.bk-cancelled,
+.bk-expired {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.bk-route {
+  display: grid;
+  gap: 12px;
+}
+
+.bk-route > div {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 12px 16px;
+  border-left: 3px solid #16a34a;
+  background: rgba(128, 128, 128, 0.06);
+  border-radius: 0 8px 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.bk-route > div:last-child {
+  border-left-color: #dc2626;
+}
+
+.bk-route small {
+  opacity: 0.75;
+}
+
+.bk-progress > .bk-assigned {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+}
+
+.bk-progress > .bk-assigned h4,
+.bk-progress > .bk-assigned p {
+  margin: 0;
+}
+
+.bk-radar {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 16px;
+}
+
+.bk-radar span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #16a34a;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: bk-radar-pulse 3s infinite ease-out;
+  opacity: 0;
+}
+
+.bk-radar span:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.bk-radar span:nth-child(3) {
+  animation-delay: 2s;
+}
+
+.bk-radar i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #16a34a;
+  transform: translate(-50%, -50%);
+}
+
+.bk-paused span {
+  animation-play-state: paused;
+}
+
+@keyframes bk-radar-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.bk-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bk-timeline li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-height: 58px;
+  padding-bottom: 16px;
+}
+
+.bk-timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: rgba(128, 128, 128, 0.25);
+}
+
+.bk-step-marker {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #64748b;
+  background: #e2e8f0;
+}
+
+.bk-step-complete .bk-step-marker {
+  color: #fff;
+  background: #16a34a;
+}
+
+.bk-timeline li > div {
+  display: grid;
+  gap: 5px;
+}
+
+.bk-timeline small {
+  opacity: 0.75;
+}
+
+.bk-details {
+  padding: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 10px;
+}
+
+.bk-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.bk-event-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.bk-event-list li {
+  display: grid;
+  gap: 5px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
+
+.bk-event-list li:last-child {
+  border-bottom: none;
+}
+
+.bk-event-list small {
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+
+  .bk-location-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bk-equipment-row {
+    grid-template-columns: minmax(0, 1fr) 80px;
+  }
+
+  .bk-equipment-row > button {
+    grid-column: 1 / -1;
+  }
+
+  .bk-fare-summary strong {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bk-radar span {
+    animation: none;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.25;
+  }
+}
