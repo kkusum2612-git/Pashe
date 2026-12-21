@@ -16,6 +16,7 @@ public class CareCircleRepository {
     public Optional<Membership> find(UUID id) { return db.query("SELECT * FROM care_circle_memberships WHERE id=?",mapper,id).stream().findFirst(); }
     public void lock(UUID recipient) { db.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",r -> {},recipient.toString()); }
     public List<Membership> active(UUID recipient) { return db.query("SELECT * FROM care_circle_memberships WHERE care_recipient_id=? AND status='ACTIVE'",mapper,recipient); }
+    public boolean revoked(UUID recipient,UUID invitee) { return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM care_circle_memberships WHERE care_recipient_id=? AND invitee_id=? AND status='REVOKED') AND NOT EXISTS(SELECT 1 FROM care_circle_memberships WHERE care_recipient_id=? AND invitee_id=? AND status='ACTIVE')",Boolean.class,recipient,invitee,recipient,invitee)); }
     public void insert(UUID id,UUID owner,UUID invitee,String type,Instant now) {
         db.update("INSERT INTO care_circle_memberships(id,care_recipient_id,invitee_id,inviter_id,relationship_type,status,recipient_consented_at,created_at,updated_at) VALUES (?,?,?,?,?,'PENDING',?,?,?)",id,owner,invitee,owner,type,Timestamp.from(now),Timestamp.from(now),Timestamp.from(now));
         event(id,owner,"INVITED",now);
