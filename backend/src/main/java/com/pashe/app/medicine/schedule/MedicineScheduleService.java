@@ -3,6 +3,7 @@ package com.pashe.app.medicine.schedule;
 
 import com.pashe.app.medicine.medication.UserMedicine;
 import com.pashe.app.medicine.medication.UserMedicineService;
+import com.pashe.app.medicine.preferences.MedicinePreferences;
 import com.pashe.app.medicine.preferences.MedicinePreferencesService;
 import org.springframework.stereotype.Service;
 
@@ -30,17 +31,7 @@ public class MedicineScheduleService {
         List<ScheduledDose> doses = new ArrayList<>();
 
         for (UserMedicine medicine : medicineService.getMyMedicines(userId)) {
-            if (!isScheduledOn(medicine, date, zone)) {
-                continue;
-            }
-            for (var dose : MedicineScheduleRules.doses(medicine.dosePattern(), medicine.doseQuantity(),
-                    medicine.mealTiming(), preferences, date)) {
-                doses.add(new ScheduledDose(
-                    medicine.id() + ":" + date + ":" + dose.slot(), medicine.id(), medicine.medicineName(),
-                    date, dose.slot().name(), dose.scheduledAt(), dose.quantity(), medicine.doseUnit(),
-                    medicine.mealTiming(), medicine.critical(), dose.fastingConflict()
-                ));
-            }
+            doses.addAll(getDosesForMedicine(medicine, preferences, date));
         }
 
         doses.sort(Comparator.comparing(dose -> dose.scheduledAt() == null
@@ -48,8 +39,20 @@ public class MedicineScheduleService {
         return doses;
     }
 
-    private boolean isScheduledOn(UserMedicine medicine, LocalDate date, ZoneId zone) {
-        if (date.isBefore(medicine.startDate()) || medicine.asNeeded()) {
+    public List<ScheduledDose> getDosesForMedicine(UserMedicine medicine, MedicinePreferences preferences, LocalDate date) {
+        if (medicine.asNeeded() || !isMedicineOn(medicine, date, ZoneId.of(preferences.timezone()))) {
+            return List.of();
+        }
+        return MedicineScheduleRules.doses(medicine.dosePattern(), medicine.doseQuantity(), medicine.mealTiming(),
+            preferences, date).stream().map(dose -> new ScheduledDose(
+                medicine.id() + ":" + date + ":" + dose.slot(), medicine.id(), medicine.medicineName(),
+                date, dose.slot().name(), dose.scheduledAt(), dose.quantity(), medicine.doseUnit(),
+                medicine.mealTiming(), medicine.critical(), dose.fastingConflict()
+            )).toList();
+    }
+
+    public boolean isMedicineOn(UserMedicine medicine, LocalDate date, ZoneId zone) {
+        if (date.isBefore(medicine.startDate())) {
             return false;
         }
         LocalDate endDate = medicine.scheduleEndDate();

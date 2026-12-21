@@ -11,6 +11,7 @@ import IncidentPage from './IncidentPage';
 import CheckIns from './CheckIns';
 import Alerts from './Alerts';
 import LocationSharing from './LocationSharing';
+import MedicineCirclePanel from '../../medicine/MedicineCirclePanel';
 import './guardian.css';
 
 export default function GuardianApp({ route = '' }: { route?: string }) {
@@ -82,9 +83,12 @@ export default function GuardianApp({ route = '' }: { route?: string }) {
         {route.startsWith('/incidents/') ? <IncidentPage key={route} id={route.slice(11)} />
           : route === '/check-ins' ? <CheckIns />
             : route === '/alerts' ? <Alerts />
-              : route === '/care-circle' ? <CareCircle userId={user.id} remote={member => {
-                remoteKey.current = crypto.randomUUID(); setRemoteError(''); setRemote(member);
-              }} />
+              : route === '/care-circle' ? <>
+                <CareCircle userId={user.id} remote={member => {
+                  remoteKey.current = crypto.randomUUID(); setRemoteError(''); setRemote(member);
+                }} />
+                <MedicineCirclePanel key={user.id} />
+              </>
                 : <SosDashboard />}
         <LocationSharing />
       </div>

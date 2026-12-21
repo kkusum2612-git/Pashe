@@ -13,6 +13,9 @@ export interface CatalogMedicine {
   form: string;
   mrp: number;
   ingredients: MedicineIngredient[];
+  prescriptionOnly?: boolean;
+  doNotSubstitute?: boolean;
+  controlledMedicine?: boolean;
 }
 
 export type MealTiming =
@@ -103,6 +106,37 @@ export interface MedicineSafetyWarning {
   otherMedicineId: string | null;
   message: string;
   acknowledgedAt: string | null;
+}
+
+export type SkipReason = 'FORGOT' | 'SIDE_EFFECTS' | 'RAN_OUT' | 'DOCTOR_STOPPED' | 'OTHER';
+
+export interface DoseRecord {
+  eventId: string;
+  medicineId: string;
+  scheduleDate: string | null;
+  slot: ScheduledDose['slot'] | null;
+  action: 'TAKEN' | 'SKIPPED';
+  skipReason: SkipReason | null;
+  recordedAt: string;
+}
+
+export interface DoseLog {
+  eventId: string;
+  medicineId: string;
+  medicineName: string;
+  date: string;
+  slot: ScheduledDose['slot'] | null;
+  outcome: 'TAKEN' | 'TAKEN_LATE' | 'SKIPPED';
+  skipReason: SkipReason | null;
+  recordedAt: string;
+  quantity: number;
+  unit: string;
+}
+
+export interface MedicineStock {
+  medicineId: string;
+  remainingQuantity: number | null;
+  low: boolean;
 }
 
 export interface ScheduledDose {

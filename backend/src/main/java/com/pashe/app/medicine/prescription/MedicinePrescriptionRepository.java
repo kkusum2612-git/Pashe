@@ -42,6 +42,13 @@ public class MedicinePrescriptionRepository {
             """, Boolean.class, userId, id));
     }
 
+    public boolean hasImage(UUID userId, UUID id) {
+        return Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM medicine_prescriptions
+            WHERE user_id = ? AND id = ? AND image_type IS NOT NULL)
+            """, Boolean.class, userId, id));
+    }
+
     public Optional<Image> findImage(UUID userId, UUID id) {
         return db.query("""
             SELECT image, image_type FROM medicine_prescriptions

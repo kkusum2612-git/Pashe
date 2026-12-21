@@ -276,7 +276,12 @@ public class SecurityConfig {
                         "/api/v1/medicine/preferences",
                         "/api/v1/medicine/prescriptions",
                         "/api/v1/medicine/prescriptions/**",
-                        "/api/v1/medicine/safety/**"
+                        "/api/v1/medicine/safety/**",
+                        "/api/v1/medicine/tracking/**",
+                        "/api/v1/medicine/pharmacies",
+                        "/api/v1/medicine/pharmacies/**",
+                        "/api/v1/medicine/urgent-requests",
+                        "/api/v1/medicine/urgent-requests/**"
                 ).authenticated()
 
                 .requestMatchers(

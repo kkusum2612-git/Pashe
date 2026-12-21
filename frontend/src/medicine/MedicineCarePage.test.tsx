@@ -1,10 +1,11 @@
 
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import MedicineCarePage from './MedicineCarePage';
+import { DoseActions } from './MedicineTracking';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -74,7 +75,40 @@ it('requires confirmation and saves the previewed dosage, then reloads the saved
   const nextConfirm = await screen.findByRole('button', { name: 'Confirm and save' });
   expect(nextConfirm).not.toBe(confirm);
   await user.click(nextConfirm);
-  expect(await screen.findByRole('heading', { name: 'Synthetic custom' })).toBeTruthy();
+  const list = screen.getByRole('heading', { name: 'My Medicines' }).parentElement!;
+  expect(await within(list).findByRole('heading', { name: 'Synthetic custom' })).toBeTruthy();
   expect(saves()).toHaveLength(1);
   expect(JSON.parse(String(saves()[0][1]?.body)).dosePattern).toBe('0.5+0+1');
+});
+
+it('records a scheduled dose from its schedule card', async () => {
+  const user = userEvent.setup();
+  const saved = vi.fn();
+  const requests = vi.fn(async (path: string, init?: RequestInit) => {
+    if (path.endsWith('/auth/csrf')) return json({ token: 'synthetic' });
+    return json({ ...JSON.parse(String(init?.body)), outcome: 'TAKEN_LATE' });
+  });
+  vi.stubGlobal('fetch', requests);
+  render(<DoseActions dose={{
+    doseId: 'synthetic:2026-11-19:MORNING',
+    userMedicineId: 'synthetic',
+    medicineName: 'Synthetic test dose',
+    scheduleDate: '2026-11-19',
+    slot: 'MORNING',
+    scheduledAt: '2026-11-19T08:15:00+06:00',
+    fastingConflict: false,
+    quantity: 0.5,
+    unit: 'tablet',
+    mealTiming: 'AFTER_MEAL',
+    critical: false,
+  }} available disabled={false} onSaved={saved} />);
+
+  await user.click(screen.getByRole('button', { name: 'Mark taken' }));
+  expect((await screen.findByRole('status')).textContent).toBe('Taken late');
+  expect(saved).toHaveBeenCalledOnce();
+  const sent = requests.mock.calls.find(([path]) => path.endsWith('/tracking/doses'));
+  expect(sent?.[1]?.method).toBe('POST');
+  expect(JSON.parse(String(sent?.[1]?.body))).toMatchObject({
+    medicineId: 'synthetic', scheduleDate: '2026-11-19', slot: 'MORNING', action: 'TAKEN',
+  });
 });
