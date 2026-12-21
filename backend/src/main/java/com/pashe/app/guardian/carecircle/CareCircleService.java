@@ -47,5 +47,12 @@ public class CareCircleService {
         repo.transition(id,actor,next,clock.instant());
     }
     public boolean guardian(UUID recipient,UUID actor) { return people.eligible(actor).isPresent() && repo.active(recipient).stream().anyMatch(m -> m.inviteeId().equals(actor) && m.relationshipType().equals("GUARDIAN")); }
+    public boolean excluded(UUID recipient,UUID actor) { return repo.revoked(recipient,actor); }
     public void lockRecipient(UUID recipient) { repo.lock(recipient); }
+    public List<UUID> guardians(UUID recipient) { return repo.active(recipient).stream().filter(m -> m.relationshipType().equals("GUARDIAN") && people.eligible(m.inviteeId()).isPresent()).map(CareCircleRepository.Membership::inviteeId).toList(); }
+    public UUID remoteRecipient(UUID actor,UUID membership) {
+        var m=repo.find(membership).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+        if(!m.inviteeId().equals(actor) || !guardian(m.careRecipientId(),actor)) throw new ResponseStatusException(NOT_FOUND);
+        return m.careRecipientId();
+    }
 }
