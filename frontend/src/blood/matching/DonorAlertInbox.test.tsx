@@ -6,6 +6,7 @@ import { getDonorAlerts, respondToDonorAlert } from './api';
 import type { DonorAlert } from './api';
 
 vi.mock('../../shared/location/LocationMap', () => ({ default: ({ readOnly, value }: { readOnly: boolean; value: { latitude: number; longitude: number } }) => <div data-testid="hospital-map">{readOnly ? 'Read-only' : 'Editable'} {value.latitude},{value.longitude}</div> }));
+vi.mock('../contact/ContactPanel', () => ({ default: () => <div data-testid="donor-contact-panel" /> }));
 vi.mock('./api', () => ({ getDonorAlerts: vi.fn(), respondToDonorAlert: vi.fn() }));
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 const pending: DonorAlert = {
@@ -26,9 +27,11 @@ describe('donor alert inbox', () => {
     render(<DonorAlertInbox />);
     expect(await screen.findByText('Test Hospital')).toBeTruthy();
     expect(screen.queryByText(/Floor 3/)).toBeNull();
+    expect(screen.queryByTestId('donor-contact-panel')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
     await waitFor(() => expect(respondToDonorAlert).toHaveBeenCalledWith('request-1', 'accept'));
     expect(await screen.findByText(/Floor 3, Room 302/)).toBeTruthy();
+    expect(screen.queryByTestId('donor-contact-panel')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
     const link = screen.getByRole('link', { name: 'Get directions in Google Maps' });
     expect(link.getAttribute('href')).toBe('https://www.google.com/maps/dir/?api=1&destination=23.8%2C90.4');

@@ -3,6 +3,7 @@ import { getDonorAlerts, respondToDonorAlert } from './api';
 import type { DonorAlert } from './api';
 import HospitalLocation from './HospitalLocation';
 import DonationCodePanel from '../donation/DonationCodePanel';
+import ContactPanel from '../contact/ContactPanel';
 import './donorAlerts.css';
 
 export default function DonorAlertInbox({ bn = false, offline = false, onPendingCountChange }: {
@@ -91,6 +92,7 @@ export default function DonorAlertInbox({ bn = false, offline = false, onPending
               <button type="button" className="blood-alert-decline" disabled={offline || busy !== null} onClick={() => { void respond(alert.requestId, 'decline'); }}>{t('Decline', 'প্রত্যাখ্যান করুন')}</button>
             </div>}
             {alert.responseStatus === 'ACCEPTED' && <p className="blood-alert-response">{alert.donationConfirmed ? t('Donation confirmed — certificate available in Donation history.', 'রক্তদান নিশ্চিত — ইতিহাসে সনদ পাওয়া যাবে।') : t('Accepted — donation is not yet confirmed.', 'গ্রহণ করা হয়েছে — রক্তদান এখনও নিশ্চিত হয়নি।')}</p>}
+            {alert.responseStatus === 'ACCEPTED' && alert.requestStatus === 'ACTIVE' && !alert.donationConfirmed && <ContactPanel role="donor" requestId={alert.requestId} bn={bn} offline={offline || loadFailed} expiresAt={alert.expiresAt} />}
             {alert.responseStatus === 'ACCEPTED' && alert.requestStatus === 'ACTIVE' && !alert.donationConfirmed && <DonationCodePanel requestId={alert.requestId} bn={bn} offline={offline} />}
             {alert.responseStatus === 'DECLINED' && <p className="blood-alert-response">{t('Declined', 'প্রত্যাখ্যান করা হয়েছে')}</p>}
             {alert.requestStatus !== 'ACTIVE' && <p className="blood-alert-response">{alert.requestStatus === 'EXPIRED' ? t('Request expired', 'অনুরোধের মেয়াদ শেষ') : t('Request fulfilled', 'অনুরোধ পূরণ হয়েছে')}</p>}

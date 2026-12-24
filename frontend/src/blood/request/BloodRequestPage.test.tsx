@@ -5,6 +5,7 @@ import BloodRequestPage from './BloodRequestPage';
 import { createBloodRequest, getBloodRequests } from './api';
 import type { BloodRequest } from './types';
 
+vi.mock('../contact/ContactPanel', () => ({ default: () => <div data-testid="requester-contact-panel" /> }));
 vi.mock('./api', () => ({ createBloodRequest: vi.fn(), getBloodRequests: vi.fn() }));
 vi.mock('../../shared/location/LocationPicker', () => ({
   default: ({ onChange }: { onChange: (value: { latitude: number; longitude: number }, label: string) => void }) => (
@@ -64,6 +65,7 @@ describe('request workspace navigation', () => {
     ]);
     render(<BloodRequestPage />);
     await screen.findByText('Active Hospital');
+    expect(screen.queryByTestId('requester-contact-panel')).toBeTruthy();
     expect(screen.queryByText('Expired Hospital')).toBeNull();
     expect(screen.queryByLabelText('Hospital name')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Past requests/ }));
